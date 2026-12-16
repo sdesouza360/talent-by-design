@@ -396,11 +396,13 @@ const OrgInvitation = () => {
     if (status !== "Expire") return;
     setSelectedId(id);
 
-    // Open modal programmatically
+    // Reuse single modal instance to prevent duplicate/stuck backdrops
     const modalElem = document.getElementById("deleteModal");
     if (modalElem) {
-      const instance = new Modal(modalElem);
-      instance.show();
+      if (!deleteModalInstance.current) {
+        deleteModalInstance.current = Modal.getOrCreateInstance(modalElem);
+      }
+      deleteModalInstance.current.show();
     }
   };
 
@@ -961,15 +963,19 @@ const OrgInvitation = () => {
                           </td>
                           <td className="px-6 py-4 text-center">
                             <button
-                              data-twe-toggle="modal"
-                              data-twe-target="#deleteModal"
+                              type="button"
                               onClick={() =>
                                 openDeleteModal(item._id, item.status)
                               }
                               disabled={!canDelete}
+                              title={
+                                canDelete
+                                  ? "Delete expired invitation"
+                                  : "Only expired invitations can be deleted"
+                              }
                               className={`p-2 rounded-full transition-all ${
                                 canDelete
-                                  ? "text-red-600 hover:bg-red-50"
+                                  ? "text-red-600 hover:bg-red-50 cursor-pointer"
                                   : "text-gray-300 cursor-not-allowed opacity-50"
                               }`}
                             >
