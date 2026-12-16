@@ -47,6 +47,19 @@ export const BenefitsRealizationDashboard: React.FC = () => {
   const [totalStaffInput, setTotalStaffInput] = useState<number>(2);
   const [savingOutcomes, setSavingOutcomes] = useState(false);
 
+  // Per-site Add Focus Area draft state
+  const [newFocusTitle, setNewFocusTitle] = useState("");
+  const [newFocusIssue, setNewFocusIssue] = useState("");
+  const [newFocusRec, setNewFocusRec] = useState("");
+  const [newFocusSeverity, setNewFocusSeverity] = useState("Medium");
+
+  // 04 Benefits Tracker Excel Import Modal State
+  const [isImportExcelModalOpen, setIsImportExcelModalOpen] = useState(false);
+  const [importExcelFile, setImportExcelFile] = useState<File | null>(null);
+  const [importExcelPreview, setImportExcelPreview] = useState<any>(null);
+  const [previewingExcel, setPreviewingExcel] = useState(false);
+  const [importingExcel, setImportingExcel] = useState(false);
+
   // Benefits Checkpoint Tracker Modal (Dates, Owner, 2-Day Alerts)
   const [isCheckpointModalOpen, setIsCheckpointModalOpen] = useState(false);
   const [checkpointsEditState, setCheckpointsEditState] = useState<any[]>([]);
@@ -295,6 +308,38 @@ export const BenefitsRealizationDashboard: React.FC = () => {
     activeSiteKpis,
     activeSite?.overrideRag || data?.siteOverrideRag || "Auto",
   );
+
+  const activeOutcomes = activeSite?.outcomes || {
+    folderCount: { baseline: 0, current: 0, percentChange: 0 },
+    duplicateFiles: { baseline: 0, current: 0, percentChange: 0 },
+    genericNames: { baseline: 0, current: 0, percentChange: 0 },
+    maxDepthBaseline: 0,
+    maxDepthCurrent: 0,
+    everyoneGrants: 0,
+    folderExceptions: 0,
+    trainedStaff: 0,
+    totalStaff: 0,
+    activeFiles: 0,
+  };
+  const activeNeedsAttention: any[] = Array.isArray(activeSite?.needsAttention)
+    ? activeSite.needsAttention
+    : [];
+  const hasOutcomeData =
+    (Number(activeOutcomes?.folderCount?.baseline) || 0) > 0 ||
+    (Number(activeOutcomes?.duplicateFiles?.baseline) || 0) > 0 ||
+    (Number(activeOutcomes?.genericNames?.baseline) || 0) > 0 ||
+    (Number(activeOutcomes?.activeFiles) || 0) > 0;
+
+  useEffect(() => {
+    if (!activeSite) return;
+    setTrainedStaffInput(activeSite?.outcomes?.trainedStaff ?? 0);
+    setTotalStaffInput(activeSite?.outcomes?.totalStaff ?? 0);
+    const recsMap: Record<string, string> = {};
+    (activeSite?.needsAttention || []).forEach((na: any) => {
+      recsMap[na.id] = na.recommendation || "";
+    });
+    setEditedRecs(recsMap);
+  }, [activeSite?.siteId, selectedProjectId, selectedSiteId, data]);
 
   const openKpiManager = (driverId = "B1") => {
     setKpiDraftScorecard(JSON.parse(JSON.stringify(activeScorecard || [])));
@@ -635,10 +680,13 @@ export const BenefitsRealizationDashboard: React.FC = () => {
   const handleSaveRecommendations = async () => {
     try {
       setSavingRecs(true);
-      for (const [id, recommendation] of Object.entries(editedRecs)) {
+      for (const na of activeNeedsAttention) {
+        const recommendation = editedRecs[na.id] ?? na.recommendation ?? "";
         await api.put("/benefits/needs-attention", {
           orgName: selectedOrg,
-          id,
+          projectId: activeProject?.projectId,
+          siteId: activeSite?.siteId,
+          id: na.id,
           recommendation,
         });
       }
@@ -649,6 +697,59 @@ export const BenefitsRealizationDashboard: React.FC = () => {
       toast.error(
         err.response?.data?.message || "Failed to save recommendations",
       );
+    } finally {
+      setSavingRecs(false);
+    }
+  };
+
+  const handleAddFocusArea = async () => {
+    if (!newFocusTitle.trim() || !newFocusIssue.trim()) {
+      toast.error("Please enter both a Focus Area title and issue description.");
+      return;
+    }
+    try {
+      setSavingRecs(true);
+      const res = await api.put("/benefits/needs-attention", {
+        orgName: selectedOrg,
+        projectId: activeProject?.projectId,
+        siteId: activeSite?.siteId,
+        mode: "add",
+        title: newFocusTitle.trim(),
+        issue: newFocusIssue.trim(),
+        recommendation: newFocusRec.trim(),
+        severity: newFocusSeverity,
+      });
+      if (res.data?.success) {
+        if (res.data?.data) setData(res.data.data);
+        setNewFocusTitle("");
+        setNewFocusIssue("");
+        setNewFocusRec("");
+        setNewFocusSeverity("Medium");
+        toast.success("Focus area added to site!");
+      }
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Failed to add focus area");
+    } finally {
+      setSavingRecs(false);
+    }
+  };
+
+  const handleDeleteFocusArea = async (id: string) => {
+    try {
+      setSavingRecs(true);
+      const res = await api.put("/benefits/needs-attention", {
+        orgName: selectedOrg,
+        projectId: activeProject?.projectId,
+        siteId: activeSite?.siteId,
+        mode: "delete",
+        id,
+      });
+      if (res.data?.success) {
+        if (res.data?.data) setData(res.data.data);
+        toast.success("Focus area removed");
+      }
+    } catch (err: any) {
+      toast.error(err.response?.data?.message || "Failed to remove focus area");
     } finally {
       setSavingRecs(false);
     }
@@ -684,10 +785,13 @@ export const BenefitsRealizationDashboard: React.FC = () => {
       setSavingOutcomes(true);
       const res = await api.put("/benefits/outcomes", {
         orgName: selectedOrg,
+        projectId: activeProject?.projectId,
+        siteId: activeSite?.siteId,
         trainedStaff: trainedStaffInput,
         totalStaff: totalStaffInput,
       });
       if (res.data?.success) {
+        if (res.data?.data) setData(res.data.data);
         toast.success("Staff training completion metrics updated!");
         await fetchBenefits();
       }
@@ -695,6 +799,69 @@ export const BenefitsRealizationDashboard: React.FC = () => {
       toast.error(err.response?.data?.message || "Failed to update outcomes");
     } finally {
       setSavingOutcomes(false);
+    }
+  };
+
+  const handleSelectImportExcelFile = async (file: File | null) => {
+    setImportExcelFile(file);
+    setImportExcelPreview(null);
+    if (!file) return;
+    try {
+      setPreviewingExcel(true);
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("orgName", selectedOrg);
+      formData.append("projectId", activeProject?.projectId || "P1");
+      formData.append("siteId", activeSite?.siteId || "P1-S1");
+      formData.append("dryRun", "true");
+      const res = await api.post("/benefits/import-excel", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      if (res.data?.success) {
+        setImportExcelPreview(res.data);
+      }
+    } catch (err: any) {
+      toast.error(
+        err.response?.data?.message ||
+          "Could not parse Excel file. Please use the POD-360 Benefits Tracker template.",
+      );
+      setImportExcelFile(null);
+    } finally {
+      setPreviewingExcel(false);
+    }
+  };
+
+  const handleConfirmImportExcel = async () => {
+    if (!importExcelFile) {
+      toast.error("Please choose an Excel (.xlsx) file first.");
+      return;
+    }
+    try {
+      setImportingExcel(true);
+      const formData = new FormData();
+      formData.append("file", importExcelFile);
+      formData.append("orgName", selectedOrg);
+      formData.append("projectId", activeProject?.projectId || "P1");
+      formData.append("siteId", activeSite?.siteId || "P1-S1");
+      const res = await api.post("/benefits/import-excel", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      if (res.data?.success) {
+        if (res.data?.data) setData(res.data.data);
+        toast.success(
+          res.data?.message || "Benefits Tracker Excel imported successfully!",
+        );
+        setIsImportExcelModalOpen(false);
+        setImportExcelFile(null);
+        setImportExcelPreview(null);
+        await fetchBenefits();
+      }
+    } catch (err: any) {
+      toast.error(
+        err.response?.data?.message || "Failed to import Benefits Tracker Excel",
+      );
+    } finally {
+      setImportingExcel(false);
     }
   };
 
@@ -1032,8 +1199,28 @@ export const BenefitsRealizationDashboard: React.FC = () => {
 
                   <div className="my-1.5 border-t border-slate-100" />
                   <div className="px-3 py-1 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold">
-                    Dynamic Reports
+                    Dynamic Reports &amp; Excel Sync
                   </div>
+
+                  {isAuthorizedAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsToolbarMenuOpen(false);
+                        setImportExcelFile(null);
+                        setImportExcelPreview(null);
+                        setIsImportExcelModalOpen(true);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2 hover:bg-orange-50 hover:text-[#F15A22] text-left transition cursor-pointer"
+                    >
+                      <Icon
+                        icon="solar:upload-minimalistic-bold"
+                        width={15}
+                        className="text-[#F15A22]"
+                      />
+                      <span>Import Benefits Excel (.xlsx)</span>
+                    </button>
+                  )}
 
                   <button
                     type="button"
@@ -1249,7 +1436,11 @@ export const BenefitsRealizationDashboard: React.FC = () => {
           }`}
         >
           <Icon icon="solar:chat-round-line-bold-duotone" width={16} />
-          <span>Survey Results (n=2, Nov 4, 2026)</span>
+          <span>
+            {hasOutcomeData
+              ? "Survey Results (n=2, Nov 4, 2026)"
+              : "Survey Results (Pending)"}
+          </span>
         </button>
         <button
           type="button"
@@ -1261,7 +1452,11 @@ export const BenefitsRealizationDashboard: React.FC = () => {
           }`}
         >
           <Icon icon="solar:server-square-bold-duotone" width={16} />
-          <span>M365 Technical Audit (Nov 5, 2026)</span>
+          <span>
+            {hasOutcomeData
+              ? "M365 Technical Audit (Nov 5, 2026)"
+              : "M365 Technical Audit (Pending)"}
+          </span>
         </button>
       </div>
 
@@ -1808,23 +2003,30 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                     </div>
                     <div className="text-xs sm:text-[13px] 2xl:text-base font-black text-[#F15A22] leading-none whitespace-nowrap tracking-tight flex items-center justify-center gap-0.5">
                       <span>
-                        {data?.outcomes?.folderCount?.baseline || 541}
+                        {activeOutcomes?.folderCount?.baseline ?? 0}
                       </span>
                       <span className="text-slate-400 font-normal text-[9px] 2xl:text-[10px]">
                         ➔
                       </span>
-                      <span>{data?.outcomes?.folderCount?.current || 44}</span>
+                      <span>{activeOutcomes?.folderCount?.current ?? 0}</span>
                     </div>
                     <div className="text-[9px] sm:text-[9.5px] 2xl:text-[11px] font-bold text-slate-500 whitespace-nowrap">
-                      ({data?.outcomes?.folderCount?.percentChange || -91.9}%)
+                      ({activeOutcomes?.folderCount?.percentChange ?? 0}%)
                     </div>
                     <div className="text-[8.5px] sm:text-[9px] 2xl:text-[10px] text-slate-400 leading-tight">
-                      Max depth: 8 ➔ 2
+                      Max depth: {activeOutcomes?.maxDepthBaseline ?? 0} ➔{" "}
+                      {activeOutcomes?.maxDepthCurrent ?? 0}
                     </div>
                     <div className="pt-2 sm:pt-3 flex justify-center">
-                      <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[8.5px] 2xl:text-[9.5px] font-extrabold bg-[#E8F8EE] text-[#1E824C] leading-tight text-center">
-                        ↑ Simpler structure
-                      </span>
+                      {(activeOutcomes?.folderCount?.baseline ?? 0) > 0 ? (
+                        <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[8.5px] 2xl:text-[9.5px] font-extrabold bg-[#E8F8EE] text-[#1E824C] leading-tight text-center">
+                          ↑ Simpler structure
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[8.5px] 2xl:text-[9.5px] font-extrabold bg-slate-100 text-slate-500 leading-tight text-center">
+                          Pending data
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -1845,23 +2047,28 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                     </div>
                     <div className="text-xs sm:text-[13px] 2xl:text-base font-black text-[#F15A22] leading-none whitespace-nowrap tracking-tight flex items-center justify-center gap-0.5">
                       <span>
-                        {data?.outcomes?.duplicateFiles?.baseline || 117}
+                        {activeOutcomes?.duplicateFiles?.baseline ?? 0}
                       </span>
                       <span className="text-slate-400 font-normal text-[9px] 2xl:text-[10px]">
                         ➔
                       </span>
                       <span>
-                        {data?.outcomes?.duplicateFiles?.current || 49}
+                        {activeOutcomes?.duplicateFiles?.current ?? 0}
                       </span>
                     </div>
                     <div className="text-[9px] sm:text-[9.5px] 2xl:text-[11px] font-bold text-slate-500 whitespace-nowrap">
-                      ({data?.outcomes?.duplicateFiles?.percentChange || -58.1}
-                      %)
+                      ({activeOutcomes?.duplicateFiles?.percentChange ?? 0}%)
                     </div>
                     <div className="pt-5 sm:pt-6 flex justify-center">
-                      <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[8.5px] 2xl:text-[9.5px] font-extrabold bg-[#E8F8EE] text-[#1E824C] leading-tight text-center">
-                        ↑ Less redundancy
-                      </span>
+                      {(activeOutcomes?.duplicateFiles?.baseline ?? 0) > 0 ? (
+                        <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[8.5px] 2xl:text-[9.5px] font-extrabold bg-[#E8F8EE] text-[#1E824C] leading-tight text-center">
+                          ↑ Less redundancy
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[8.5px] 2xl:text-[9.5px] font-extrabold bg-slate-100 text-slate-500 leading-tight text-center">
+                          Pending data
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -1882,20 +2089,26 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                     </div>
                     <div className="text-xs sm:text-[13px] 2xl:text-base font-black text-[#F15A22] leading-none whitespace-nowrap tracking-tight flex items-center justify-center gap-0.5">
                       <span>
-                        {data?.outcomes?.genericNames?.baseline || 347}
+                        {activeOutcomes?.genericNames?.baseline ?? 0}
                       </span>
                       <span className="text-slate-400 font-normal text-[9px] 2xl:text-[10px]">
                         ➔
                       </span>
-                      <span>{data?.outcomes?.genericNames?.current || 41}</span>
+                      <span>{activeOutcomes?.genericNames?.current ?? 0}</span>
                     </div>
                     <div className="text-[9px] sm:text-[9.5px] 2xl:text-[11px] font-bold text-slate-500 whitespace-nowrap">
-                      ({data?.outcomes?.genericNames?.percentChange || -88.2}%)
+                      ({activeOutcomes?.genericNames?.percentChange ?? 0}%)
                     </div>
                     <div className="pt-5 sm:pt-6 flex justify-center">
-                      <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[8.5px] 2xl:text-[9.5px] font-extrabold bg-[#E8F8EE] text-[#1E824C] leading-tight text-center">
-                        ↑ Better findability
-                      </span>
+                      {(activeOutcomes?.genericNames?.baseline ?? 0) > 0 ? (
+                        <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[8.5px] 2xl:text-[9.5px] font-extrabold bg-[#E8F8EE] text-[#1E824C] leading-tight text-center">
+                          ↑ Better findability
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center justify-center px-1.5 py-0.5 rounded text-[8.5px] 2xl:text-[9.5px] font-extrabold bg-slate-100 text-slate-500 leading-tight text-center">
+                          Pending data
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1916,77 +2129,143 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                   </h3>
                 </div>
 
-                <div className="space-y-2 sm:space-y-2.5 2xl:space-y-3 text-xs leading-snug">
-                  {/* 1 */}
-                  <div className="flex items-start gap-2">
-                    <Icon
-                      icon="solar:document-text-bold"
-                      width={16}
-                      className="text-[#F15A22] shrink-0 mt-0.5"
-                    />
-                    <div className="min-w-0">
-                      <strong className="text-[#F15A22] font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
-                        91.9% fewer folders
-                      </strong>
-                      <p className="text-slate-600 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
-                        541 reduced to 44; flatter structure and easier
-                        navigation.
-                      </p>
+                {hasOutcomeData ? (
+                  <div className="space-y-2 sm:space-y-2.5 2xl:space-y-3 text-xs leading-snug">
+                    {/* 1 */}
+                    <div className="flex items-start gap-2">
+                      <Icon
+                        icon="solar:document-text-bold"
+                        width={16}
+                        className="text-[#F15A22] shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0">
+                        <strong className="text-[#F15A22] font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
+                          {Math.abs(
+                            activeOutcomes?.folderCount?.percentChange ?? 0,
+                          )}
+                          % fewer folders
+                        </strong>
+                        <p className="text-slate-600 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
+                          {activeOutcomes?.folderCount?.baseline ?? 0} reduced
+                          to {activeOutcomes?.folderCount?.current ?? 0};
+                          flatter structure and easier navigation.
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  {/* 2 */}
-                  <div className="flex items-start gap-2">
-                    <Icon
-                      icon="solar:layers-bold"
-                      width={16}
-                      className="text-[#F15A22] shrink-0 mt-0.5"
-                    />
-                    <div className="min-w-0">
-                      <strong className="text-[#F15A22] font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
-                        58.1% fewer duplicate files
-                      </strong>
-                      <p className="text-slate-600 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
-                        117 reduced to 49; improved information hygiene.
-                      </p>
+                    {/* 2 */}
+                    <div className="flex items-start gap-2">
+                      <Icon
+                        icon="solar:layers-bold"
+                        width={16}
+                        className="text-[#F15A22] shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0">
+                        <strong className="text-[#F15A22] font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
+                          {Math.abs(
+                            activeOutcomes?.duplicateFiles?.percentChange ?? 0,
+                          )}
+                          % fewer duplicate files
+                        </strong>
+                        <p className="text-slate-600 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
+                          {activeOutcomes?.duplicateFiles?.baseline ?? 0}{" "}
+                          reduced to{" "}
+                          {activeOutcomes?.duplicateFiles?.current ?? 0};
+                          improved information hygiene.
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  {/* 3 */}
-                  <div className="flex items-start gap-2">
-                    <Icon
-                      icon="solar:shield-check-bold"
-                      width={16}
-                      className="text-[#F15A22] shrink-0 mt-0.5"
-                    />
-                    <div className="min-w-0">
-                      <strong className="text-[#F15A22] font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
-                        Stronger access controls
-                      </strong>
-                      <p className="text-slate-600 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
-                        0 "Everyone" grants; 0 folder-level exceptions.
-                      </p>
+                    {/* 3 */}
+                    <div className="flex items-start gap-2">
+                      <Icon
+                        icon="solar:shield-check-bold"
+                        width={16}
+                        className="text-[#F15A22] shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0">
+                        <strong className="text-[#F15A22] font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
+                          Stronger access controls
+                        </strong>
+                        <p className="text-slate-600 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
+                          {activeOutcomes?.everyoneGrants ?? 0} "Everyone"
+                          grants; {activeOutcomes?.folderExceptions ?? 0}{" "}
+                          folder-level exceptions.
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  {/* 4 */}
-                  <div className="flex items-start gap-2">
-                    <Icon
-                      icon="solar:hourglass-line"
-                      width={16}
-                      className="text-[#F15A22] shrink-0 mt-0.5"
-                    />
-                    <div className="min-w-0">
-                      <strong className="text-[#F15A22] font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
-                        Benefits still to validate
-                      </strong>
-                      <p className="text-slate-600 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
-                        Measurable time savings, sustained adoption and records
-                        compliance.
-                      </p>
+                    {/* 4 */}
+                    <div className="flex items-start gap-2">
+                      <Icon
+                        icon="solar:hourglass-line"
+                        width={16}
+                        className="text-[#F15A22] shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0">
+                        <strong className="text-[#F15A22] font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
+                          Benefits still to validate
+                        </strong>
+                        <p className="text-slate-600 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
+                          Measurable time savings, sustained adoption and
+                          records compliance.
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="space-y-2.5 text-xs leading-snug">
+                    <div className="flex items-start gap-2">
+                      <Icon
+                        icon="solar:hourglass-line"
+                        width={16}
+                        className="text-slate-400 shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0">
+                        <strong className="text-slate-700 font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
+                          0% quantified to date
+                        </strong>
+                        <p className="text-slate-500 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
+                          Baseline and post-go-live M365 audit metrics for{" "}
+                          {activeSite?.siteName || "this site"} have not been
+                          recorded yet.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <Icon
+                        icon="solar:shield-check-bold"
+                        width={16}
+                        className="text-slate-400 shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0">
+                        <strong className="text-slate-700 font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
+                          Access controls pending audit
+                        </strong>
+                        <p className="text-slate-500 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
+                          0 "Everyone" grants; 0 folder-level exceptions
+                          recorded.
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <Icon
+                        icon="solar:clipboard-list-bold"
+                        width={16}
+                        className="text-[#F15A22] shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0">
+                        <strong className="text-[#F15A22] font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
+                          Benefits still to validate
+                        </strong>
+                        <p className="text-slate-500 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
+                          Use Edit KPIs (+/-) to populate site baseline and
+                          post-go-live values.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -2285,70 +2564,127 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                   </h3>
                 </div>
 
-                <div className="space-y-2 sm:space-y-2.5 text-xs leading-relaxed text-slate-800">
-                  <div className="flex items-start gap-1.5 min-w-0">
-                    <Icon
-                      icon="solar:check-circle-bold"
-                      width={15}
-                      className="text-[#2E7D32] shrink-0 mt-0.5"
-                    />
-                    <div className="min-w-0 text-[10.5px] sm:text-[11px] 2xl:text-xs">
-                      <strong className="font-bold text-slate-900">
-                        Strong M365 &amp; SharePoint adoption
-                      </strong>{" "}
-                      (100% training, 227 active files)
+                {hasOutcomeData ? (
+                  <div className="space-y-2 sm:space-y-2.5 text-xs leading-relaxed text-slate-800">
+                    <div className="flex items-start gap-1.5 min-w-0">
+                      <Icon
+                        icon="solar:check-circle-bold"
+                        width={15}
+                        className="text-[#2E7D32] shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0 text-[10.5px] sm:text-[11px] 2xl:text-xs">
+                        <strong className="font-bold text-slate-900">
+                          Strong M365 &amp; SharePoint adoption
+                        </strong>{" "}
+                        (
+                        {(activeOutcomes?.totalStaff ?? 0) > 0
+                          ? Math.round(
+                              ((activeOutcomes?.trainedStaff ?? 0) /
+                                (activeOutcomes?.totalStaff || 1)) *
+                                100,
+                            )
+                          : 0}
+                        % training, {activeOutcomes?.activeFiles ?? 0} active
+                        files)
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-start gap-1.5 min-w-0">
-                    <Icon
-                      icon="solar:check-circle-bold"
-                      width={15}
-                      className="text-[#2E7D32] shrink-0 mt-0.5"
-                    />
-                    <div className="min-w-0 text-[10.5px] sm:text-[11px] 2xl:text-xs">
-                      <strong className="font-bold text-slate-900">
-                        Significant information hygiene
-                      </strong>{" "}
-                      (-91.9% folders, -94.6% trial files)
+                    <div className="flex items-start gap-1.5 min-w-0">
+                      <Icon
+                        icon="solar:check-circle-bold"
+                        width={15}
+                        className="text-[#2E7D32] shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0 text-[10.5px] sm:text-[11px] 2xl:text-xs">
+                        <strong className="font-bold text-slate-900">
+                          Significant information hygiene
+                        </strong>{" "}
+                        ({activeOutcomes?.folderCount?.percentChange ?? 0}%
+                        folders,{" "}
+                        {activeOutcomes?.duplicateFiles?.percentChange ?? 0}%
+                        duplicate files)
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-start gap-1.5 min-w-0">
-                    <Icon
-                      icon="solar:check-circle-bold"
-                      width={15}
-                      className="text-[#2E7D32] shrink-0 mt-0.5"
-                    />
-                    <div className="min-w-0 text-[10.5px] sm:text-[11px] 2xl:text-xs">
-                      <strong className="font-bold text-slate-900">
-                        Governance &amp; access controls in place
-                      </strong>{" "}
-                      (0 "Everyone" grants; 0 folder exceptions)
+                    <div className="flex items-start gap-1.5 min-w-0">
+                      <Icon
+                        icon="solar:check-circle-bold"
+                        width={15}
+                        className="text-[#2E7D32] shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0 text-[10.5px] sm:text-[11px] 2xl:text-xs">
+                        <strong className="font-bold text-slate-900">
+                          Governance &amp; access controls in place
+                        </strong>{" "}
+                        ({activeOutcomes?.everyoneGrants ?? 0} "Everyone"
+                        grants; {activeOutcomes?.folderExceptions ?? 0} folder
+                        exceptions)
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-start gap-1.5 min-w-0">
-                    <Icon
-                      icon="solar:check-circle-bold"
-                      width={15}
-                      className="text-[#2E7D32] shrink-0 mt-0.5"
-                    />
-                    <div className="min-w-0 text-[10.5px] sm:text-[11px] 2xl:text-xs">
-                      <strong className="font-bold text-slate-900">
-                        Site owners and members trained{" "}
-                        {data?.outcomes?.trainedStaff ?? 2}/
-                        {data?.outcomes?.totalStaff ?? 2} (
-                        {Math.round(
-                          ((data?.outcomes?.trainedStaff ?? 2) /
-                            (data?.outcomes?.totalStaff || 2)) *
-                            100,
-                        )}
-                        %)
-                      </strong>
+                    <div className="flex items-start gap-1.5 min-w-0">
+                      <Icon
+                        icon="solar:check-circle-bold"
+                        width={15}
+                        className="text-[#2E7D32] shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0 text-[10.5px] sm:text-[11px] 2xl:text-xs">
+                        <strong className="font-bold text-slate-900">
+                          Site owners and members trained{" "}
+                          {activeOutcomes?.trainedStaff ?? 0}/
+                          {activeOutcomes?.totalStaff ?? 0} (
+                          {(activeOutcomes?.totalStaff ?? 0) > 0
+                            ? Math.round(
+                                ((activeOutcomes?.trainedStaff ?? 0) /
+                                  (activeOutcomes?.totalStaff || 1)) *
+                                  100,
+                              )
+                            : 0}
+                          %)
+                        </strong>
+                      </div>
                     </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="space-y-2.5 text-xs leading-relaxed text-slate-600">
+                    <div className="flex items-start gap-1.5 min-w-0">
+                      <Icon
+                        icon="solar:hourglass-line"
+                        width={15}
+                        className="text-slate-400 shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0 text-[10.5px] sm:text-[11px] 2xl:text-xs">
+                        <strong className="font-bold text-slate-700">
+                          Pending baseline &amp; go-live review
+                        </strong>{" "}
+                        ({activeOutcomes?.activeFiles ?? 0} active files
+                        recorded for {activeSite?.siteName || "this site"})
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-1.5 min-w-0">
+                      <Icon
+                        icon="solar:users-group-rounded-linear"
+                        width={15}
+                        className="text-slate-400 shrink-0 mt-0.5"
+                      />
+                      <div className="min-w-0 text-[10.5px] sm:text-[11px] 2xl:text-xs">
+                        <strong className="font-bold text-slate-700">
+                          Site owners and members trained{" "}
+                          {activeOutcomes?.trainedStaff ?? 0}/
+                          {activeOutcomes?.totalStaff ?? 0} (
+                          {(activeOutcomes?.totalStaff ?? 0) > 0
+                            ? Math.round(
+                                ((activeOutcomes?.trainedStaff ?? 0) /
+                                  (activeOutcomes?.totalStaff || 1)) *
+                                  100,
+                              )
+                            : 0}
+                          %)
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -2377,9 +2713,9 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                 </div>
 
                 <div className="space-y-2 sm:space-y-2.5 text-xs leading-relaxed">
-                  {data?.needsAttention && data.needsAttention.length > 0 ? (
+                  {activeNeedsAttention.length > 0 ? (
                     <>
-                      {data.needsAttention.map((na: any) => {
+                      {activeNeedsAttention.map((na: any) => {
                         const isCritical =
                           na.severity?.toLowerCase() === "critical";
                         const iconColor = isCritical
@@ -2426,7 +2762,7 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                           </div>
                         );
                       })}
-                      {/* 3. Validate benefits Forward-looking Milestone */}
+                      {/* Forward-looking Milestone */}
                       <div className="flex items-start gap-2 min-w-0 pt-0.5">
                         <Icon
                           icon="solar:info-circle-bold"
@@ -2445,57 +2781,21 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                       </div>
                     </>
                   ) : (
-                    <>
-                      <div className="flex items-start gap-2 min-w-0">
-                        <Icon
-                          icon="solar:danger-triangle-bold"
-                          width={18}
-                          className="text-[#D32F2F] shrink-0 mt-0.5"
-                        />
-                        <div className="min-w-0">
-                          <strong className="text-[#D32F2F] font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
-                            Version-control maturity &amp; OneDrive sync
-                          </strong>
-                          <p className="text-slate-700 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
-                            Increase use of version history, reduce
-                            "v2/final/draft" habits (468 ➔ 607), and coach on
-                            OneDrive sync vs. manual uploads.
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-2 min-w-0">
-                        <Icon
-                          icon="solar:danger-triangle-bold"
-                          width={18}
-                          className="text-[#F29705] shrink-0 mt-0.5"
-                        />
-                        <div className="min-w-0">
-                          <strong className="text-[#F15A22] font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
-                            Records &amp; security labelling
-                          </strong>
-                          <p className="text-slate-700 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
-                            Apply retention and sensitivity labels (0% labelled;
-                            205 potentially sensitive files unlabelled).
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-start gap-2 min-w-0">
-                        <Icon
-                          icon="solar:info-circle-bold"
-                          width={18}
-                          className="text-[#1976D2] shrink-0 mt-0.5"
-                        />
-                        <div className="min-w-0">
-                          <strong className="text-[#0D47A1] font-black text-[11px] sm:text-[11.5px] 2xl:text-xs block">
-                            Validate benefits
-                          </strong>
-                          <p className="text-slate-700 mt-0.5 text-[10px] sm:text-[10.5px] 2xl:text-[11.5px] leading-tight">
-                            Test and confirm time savings, search efficiency and
-                            sustained use through quarterly reviews.
-                          </p>
-                        </div>
-                      </div>
-                    </>
+                    <div className="py-4 px-2 text-center space-y-1.5">
+                      <Icon
+                        icon="solar:clipboard-check-linear"
+                        width={22}
+                        className="text-slate-400 mx-auto"
+                      />
+                      <p className="text-[11px] font-bold text-slate-600">
+                        No focus areas logged for{" "}
+                        {activeSite?.siteName || "this site"} yet
+                      </p>
+                      <p className="text-[10px] text-slate-500">
+                        Click <strong>Edit</strong> above to add site-specific
+                        risks or next actions.
+                      </p>
+                    </div>
                   )}
                 </div>
               </div>
@@ -4264,7 +4564,72 @@ export const BenefitsRealizationDashboard: React.FC = () => {
       {/* =========================================================================
           VIEW 2: PRM SURVEY EMPIRICAL RESULTS (n=2, Nov 4, 2026)
           ========================================================================= */}
-      {activeView === "SURVEY" && (
+      {activeView === "SURVEY" && !hasOutcomeData && (
+        <div className="bg-white rounded-[16px] border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-200 gap-2">
+            <div>
+              <h2 className="text-base sm:text-lg font-black text-[#000000] tracking-tight flex items-center gap-2">
+                <Icon
+                  icon="solar:chat-round-line-bold-duotone"
+                  width={22}
+                  className="text-[#F15A22]"
+                />
+                {activeSite?.siteName || "Site"} — Post-Implementation Survey
+                Results
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Site-specific survey responses • 1–5 Agreement Scale (Floor:
+                3.0, Target: 4.0)
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 w-fit">
+              <Icon icon="solar:hourglass-line" width={14} />
+              0 Responses Recorded (Pending)
+            </span>
+          </div>
+          <div className="py-10 text-center space-y-3">
+            <Icon
+              icon="solar:clipboard-list-bold-duotone"
+              width={40}
+              className="text-slate-300 mx-auto"
+            />
+            <div className="text-sm font-extrabold text-slate-700">
+              No survey results recorded for{" "}
+              {activeSite?.siteName || "this site"} yet
+            </div>
+            <p className="text-xs text-slate-500 max-w-md mx-auto">
+              Upload a Benefits Tracker Excel (.xlsx) or enter Survey KPI
+              scores directly via Edit KPIs (+/-) to populate this site&apos;s
+              survey results.
+            </p>
+            {isAuthorizedAdmin && (
+              <div className="flex items-center justify-center gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImportExcelFile(null);
+                    setImportExcelPreview(null);
+                    setIsImportExcelModalOpen(true);
+                  }}
+                  className="px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-[#F15A22] to-[#F29705] rounded-full shadow-xs hover:opacity-95 transition flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Icon icon="solar:upload-minimalistic-bold" width={14} />
+                  <span>Import Benefits Excel (.xlsx)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openKpiManager("B1")}
+                  className="px-4 py-2 text-xs font-bold text-[#F15A22] bg-orange-50 border border-orange-200 rounded-full hover:bg-orange-100 transition cursor-pointer"
+                >
+                  Edit KPIs (+/-)
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeView === "SURVEY" && hasOutcomeData && (
         <div className="bg-white rounded-[16px] border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-200 gap-2">
             <div>
@@ -4560,7 +4925,86 @@ export const BenefitsRealizationDashboard: React.FC = () => {
       {/* =========================================================================
           VIEW 3: M365 TECHNICAL AUDIT (Nov 5, 2026)
           ========================================================================= */}
-      {activeView === "TECHNICAL" && (
+      {activeView === "TECHNICAL" && !hasOutcomeData && (
+        <div className="bg-white rounded-[16px] border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-200 gap-2">
+            <div>
+              <h2 className="text-base sm:text-lg font-black text-[#000000] tracking-tight flex items-center gap-2">
+                <Icon
+                  icon="solar:server-square-bold-duotone"
+                  width={22}
+                  className="text-[#F15A22]"
+                />
+                {activeSite?.siteName || "Site"} — SharePoint &amp; Microsoft
+                365 Technical Audit
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Automated site inventory &amp; post-migration comparison •
+                Pending baseline &amp; post-go-live audit
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 w-fit">
+              <Icon icon="solar:hourglass-line" width={14} />
+              Audit Pending
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            {["Folder Count", "ROT Elimination", "Storage Footprint", "Version Tokens"].map(
+              (label) => (
+                <div
+                  key={label}
+                  className="p-3 bg-slate-50 rounded-[10px] border border-slate-200 space-y-1"
+                >
+                  <div className="text-[10.5px] font-bold text-slate-500">
+                    {label}
+                  </div>
+                  <div className="text-base sm:text-lg font-black text-slate-400">
+                    0 ➔ 0
+                  </div>
+                  <div className="text-[10px] font-bold text-slate-400">
+                    Pending audit
+                  </div>
+                </div>
+              ),
+            )}
+          </div>
+
+          <div className="py-6 text-center space-y-3">
+            <p className="text-xs text-slate-500 max-w-md mx-auto">
+              No technical audit measurements recorded for{" "}
+              <strong>{activeSite?.siteName || "this site"}</strong> yet. Import
+              a Benefits Tracker Excel (.xlsx) or enter Technical KPIs via Edit
+              KPIs (+/-) to populate this view.
+            </p>
+            {isAuthorizedAdmin && (
+              <div className="flex items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImportExcelFile(null);
+                    setImportExcelPreview(null);
+                    setIsImportExcelModalOpen(true);
+                  }}
+                  className="px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-[#F15A22] to-[#F29705] rounded-full shadow-xs hover:opacity-95 transition flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Icon icon="solar:upload-minimalistic-bold" width={14} />
+                  <span>Import Benefits Excel (.xlsx)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openKpiManager("B1")}
+                  className="px-4 py-2 text-xs font-bold text-[#F15A22] bg-orange-50 border border-orange-200 rounded-full hover:bg-orange-100 transition cursor-pointer"
+                >
+                  Edit KPIs (+/-)
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeView === "TECHNICAL" && hasOutcomeData && (
         <div className="bg-white rounded-[16px] border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-200 gap-2">
             <div>
@@ -4791,7 +5235,11 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                     Edit Focus Areas &amp; Next Actions
                   </h4>
                   <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5">
-                    Update steering committee actions for Review Gate 2
+                    Site:{" "}
+                    <strong className="text-slate-700">
+                      {activeSite?.siteName || "Selected Site"}
+                    </strong>{" "}
+                    · Manage site-specific focus areas &amp; steering actions
                   </p>
                 </div>
               </div>
@@ -4805,40 +5253,106 @@ export const BenefitsRealizationDashboard: React.FC = () => {
             </div>
 
             <div className="space-y-3.5 overflow-y-auto pr-1 flex-1">
-              {(data?.needsAttention || []).map((na: any) => (
-                <div
-                  key={na.id}
-                  className="p-3 sm:p-3.5 bg-slate-50 rounded-[10px] border border-slate-200 space-y-2"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-slate-900">
-                      {na.title}
-                    </span>
-                    <span className="text-[9.5px] uppercase font-bold px-2 py-0.5 rounded bg-red-100 text-red-700 shrink-0">
-                      {na.severity}
-                    </span>
-                  </div>
-                  <p className="text-[11px] sm:text-[11.5px] text-slate-600 italic">
-                    "{na.issue}"
-                  </p>
-                  <div>
-                    <label className="block text-[10.5px] sm:text-[11px] font-bold text-slate-700 mb-1">
-                      Action Recommendation:
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={editedRecs[na.id] || ""}
-                      onChange={(e) =>
-                        setEditedRecs((prev) => ({
-                          ...prev,
-                          [na.id]: e.target.value,
-                        }))
-                      }
-                      className="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-[6px] focus:outline-none focus:ring-1 focus:ring-[#F15A22]"
-                    />
-                  </div>
+              {activeNeedsAttention.length === 0 ? (
+                <div className="p-4 rounded-[10px] border border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-500">
+                  No focus areas recorded for{" "}
+                  <strong>{activeSite?.siteName}</strong> yet. Add one below.
                 </div>
-              ))}
+              ) : (
+                activeNeedsAttention.map((na: any) => (
+                  <div
+                    key={na.id}
+                    className="p-3 sm:p-3.5 bg-slate-50 rounded-[10px] border border-slate-200 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-slate-900">
+                        {na.title}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className="text-[9.5px] uppercase font-bold px-2 py-0.5 rounded bg-red-100 text-red-700">
+                          {na.severity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteFocusArea(na.id)}
+                          title="Remove focus area"
+                          className="text-slate-400 hover:text-red-600 p-0.5 cursor-pointer"
+                        >
+                          <Icon icon="lucide:trash-2" width={13} />
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-[11px] sm:text-[11.5px] text-slate-600 italic">
+                      "{na.issue}"
+                    </p>
+                    <div>
+                      <label className="block text-[10.5px] sm:text-[11px] font-bold text-slate-700 mb-1">
+                        Action Recommendation:
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={editedRecs[na.id] ?? na.recommendation ?? ""}
+                        onChange={(e) =>
+                          setEditedRecs((prev) => ({
+                            ...prev,
+                            [na.id]: e.target.value,
+                          }))
+                        }
+                        className="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-[6px] focus:outline-none focus:ring-1 focus:ring-[#F15A22]"
+                      />
+                    </div>
+                  </div>
+                ))
+              )}
+
+              {/* Add New Focus Area for Active Site */}
+              <div className="p-3.5 bg-orange-50/60 rounded-[10px] border border-orange-200 space-y-2.5">
+                <div className="text-xs font-extrabold text-[#F15A22] flex items-center gap-1.5">
+                  <Icon icon="lucide:plus-circle" width={14} />
+                  <span>Add New Focus Area for {activeSite?.siteName}</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input
+                    type="text"
+                    placeholder="Title (e.g., Access Governance)"
+                    value={newFocusTitle}
+                    onChange={(e) => setNewFocusTitle(e.target.value)}
+                    className="sm:col-span-2 text-xs p-2 bg-white border border-slate-300 rounded-[6px] focus:outline-none focus:ring-1 focus:ring-[#F15A22]"
+                  />
+                  <select
+                    value={newFocusSeverity}
+                    onChange={(e) => setNewFocusSeverity(e.target.value)}
+                    className="text-xs p-2 bg-white border border-slate-300 rounded-[6px] focus:outline-none focus:ring-1 focus:ring-[#F15A22]"
+                  >
+                    <option value="Critical">Critical</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+                <textarea
+                  rows={2}
+                  placeholder="Describe the issue or risk..."
+                  value={newFocusIssue}
+                  onChange={(e) => setNewFocusIssue(e.target.value)}
+                  className="w-full text-xs p-2 bg-white border border-slate-300 rounded-[6px] focus:outline-none focus:ring-1 focus:ring-[#F15A22]"
+                />
+                <input
+                  type="text"
+                  placeholder="Recommended action (optional)"
+                  value={newFocusRec}
+                  onChange={(e) => setNewFocusRec(e.target.value)}
+                  className="w-full text-xs p-2 bg-white border border-slate-300 rounded-[6px] focus:outline-none focus:ring-1 focus:ring-[#F15A22]"
+                />
+                <button
+                  type="button"
+                  disabled={savingRecs}
+                  onClick={handleAddFocusArea}
+                  className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#F15A22] rounded-full hover:opacity-90 transition cursor-pointer disabled:opacity-50"
+                >
+                  + Add Focus Area
+                </button>
+              </div>
             </div>
 
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 shrink-0">
@@ -6334,6 +6848,220 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                     : addProjectForm.mode === "project"
                       ? "Create Project"
                       : "Add Site"}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* =========================================================================
+          MODAL: IMPORT 04 BENEFITS TRACKER EXCEL (.xlsx) -> POPULATE SITE DASHBOARD & PPT
+          ========================================================================= */}
+      {isImportExcelModalOpen && (
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsImportExcelModalOpen(false);
+          }}
+          className="langara-branding-scope fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4"
+        >
+          <div className="bg-white rounded-[16px] max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 animate-in fade-in duration-200">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-full bg-orange-100 flex items-center justify-center text-[#F15A22] shrink-0">
+                  <Icon icon="solar:upload-minimalistic-bold" width={18} />
+                </div>
+                <div>
+                  <h4 className="text-base font-extrabold text-slate-900 leading-tight">
+                    Import Benefits Tracker Excel
+                  </h4>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Upload an updated .xlsx workbook to populate this site&apos;s
+                    Dashboard &amp; PPT
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsImportExcelModalOpen(false)}
+                className="text-slate-400 hover:text-slate-600 p-1 rounded-full cursor-pointer"
+              >
+                <Icon icon="lucide:x" width={20} />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              {/* Target Project & Site Selector */}
+              <div className="p-3 rounded-[10px] bg-slate-50 border border-slate-200 space-y-1.5">
+                <label className="block text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500">
+                  Target Project &amp; Site to Update
+                </label>
+                <select
+                  value={`${activeProject?.projectId || "P1"}::${activeSite?.siteId || "P1-S1"}`}
+                  onChange={(e) => {
+                    const [pId, sId] = e.target.value.split("::");
+                    setSelectedProjectId(pId);
+                    setSelectedSiteId(sId);
+                    setImportExcelPreview(null);
+                  }}
+                  className="w-full bg-white border border-slate-300 text-slate-800 rounded-[8px] px-2.5 py-1.5 text-xs font-bold focus:outline-none focus:ring-1 focus:ring-[#F15A22] cursor-pointer"
+                >
+                  {projectsList.map((proj: any) =>
+                    (proj.sites || []).map((st: any) => (
+                      <option
+                        key={`${proj.projectId}::${st.siteId}`}
+                        value={`${proj.projectId}::${st.siteId}`}
+                      >
+                        {proj.projectName} ➔ {st.siteName}
+                      </option>
+                    )),
+                  )}
+                </select>
+                <div className="flex items-center justify-between pt-1">
+                  <span className="text-[10.5px] text-slate-500">
+                    Need the template first?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleExportExcel}
+                    className="text-[11px] font-bold text-[#F15A22] hover:underline flex items-center gap-1 cursor-pointer"
+                  >
+                    <Icon icon="lucide:download" width={12} />
+                    <span>Download Current Site Excel</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* File Upload Zone */}
+              <label className="block border-2 border-dashed border-slate-300 hover:border-[#F15A22] rounded-[12px] p-5 text-center cursor-pointer transition bg-orange-50/20 hover:bg-orange-50/40">
+                <input
+                  type="file"
+                  accept=".xlsx,.xls"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0] || null;
+                    handleSelectImportExcelFile(f);
+                  }}
+                />
+                <Icon
+                  icon={
+                    previewingExcel
+                      ? "eos-icons:loading"
+                      : "solar:file-text-bold-duotone"
+                  }
+                  width={28}
+                  className="text-[#F15A22] mx-auto mb-1.5"
+                />
+                {importExcelFile ? (
+                  <div>
+                    <div className="font-extrabold text-slate-800">
+                      {importExcelFile.name}
+                    </div>
+                    <div className="text-[10.5px] text-slate-500 mt-0.5">
+                      {(importExcelFile.size / 1024).toFixed(1)} KB · Click to
+                      choose a different file
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <div className="font-bold text-slate-700">
+                      Click to select Benefits Tracker Excel (.xlsx)
+                    </div>
+                    <div className="text-[10.5px] text-slate-500 mt-0.5">
+                      Reads Benefits Scorecard KPIs, RAG statuses, Key Outcomes
+                      &amp; Focus Areas
+                    </div>
+                  </div>
+                )}
+              </label>
+
+              {/* Live Dry-Run Preview */}
+              {importExcelPreview?.summary && (
+                <div className="p-3.5 rounded-[10px] bg-emerald-50/70 border border-emerald-200 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-extrabold text-emerald-800 flex items-center gap-1.5">
+                      <Icon icon="solar:check-circle-bold" width={15} />
+                      Workbook Validated ({importExcelPreview.sheetUsed})
+                    </span>
+                    <span className="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full bg-white border border-emerald-300 text-emerald-800">
+                      {importExcelPreview.summary.greenPct}% Green ·{" "}
+                      {importExcelPreview.summary.autoRag}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center pt-1">
+                    <div className="bg-white rounded-md p-1.5 border border-emerald-100">
+                      <div className="text-sm font-black text-slate-900">
+                        {importExcelPreview.summary.benefitsCount}
+                      </div>
+                      <div className="text-[9.5px] font-bold text-slate-500">
+                        Benefits
+                      </div>
+                    </div>
+                    <div className="bg-white rounded-md p-1.5 border border-emerald-100">
+                      <div className="text-sm font-black text-slate-900">
+                        {importExcelPreview.summary.kpisCount}
+                      </div>
+                      <div className="text-[9.5px] font-bold text-slate-500">
+                        Total KPIs
+                      </div>
+                    </div>
+                    <div className="bg-white rounded-md p-1.5 border border-emerald-100">
+                      <div className="text-sm font-black text-emerald-700">
+                        {importExcelPreview.summary.green}G /{" "}
+                        {importExcelPreview.summary.amber}A /{" "}
+                        {importExcelPreview.summary.red}R
+                      </div>
+                      <div className="text-[9.5px] font-bold text-slate-500">
+                        Quantified
+                      </div>
+                    </div>
+                    <div className="bg-white rounded-md p-1.5 border border-emerald-100">
+                      <div className="text-sm font-black text-slate-600">
+                        {importExcelPreview.summary.grey}
+                      </div>
+                      <div className="text-[9.5px] font-bold text-slate-500">
+                        Grey (Excl.)
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-[10.5px] text-emerald-900/80 pt-0.5">
+                    {importExcelPreview.summary.outcomesUpdated
+                      ? "• Key Outcomes (Folders, Duplicates, Generic Names) will update automatically."
+                      : "• Technical Key Outcomes unchanged (no numeric baseline/current pairs found)."}
+                    {importExcelPreview.summary.focusAreasCount > 0 && (
+                      <div>
+                        • {importExcelPreview.summary.focusAreasCount} Focus
+                        Area(s) from Needs Attention tab will be imported.
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setIsImportExcelModalOpen(false)}
+                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={!importExcelPreview || importingExcel}
+                onClick={handleConfirmImportExcel}
+                className="px-5 py-2 text-xs font-bold text-white bg-gradient-to-r from-[#F15A22] to-[#F29705] rounded-full shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Icon
+                  icon={
+                    importingExcel
+                      ? "eos-icons:loading"
+                      : "solar:check-circle-bold"
+                  }
+                  width={15}
+                />
+                <span>
+                  {importingExcel ? "Importing..." : "Apply Excel to Site"}
                 </span>
               </button>
             </div>
