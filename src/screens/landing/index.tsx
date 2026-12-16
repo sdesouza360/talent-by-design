@@ -37,9 +37,9 @@ import SpinnerLoader from "../../components/spinnerLoader";
 import { useNavigate } from "react-router-dom";
 
 const PromoVideoSrc =
-  "https://by2dpyme9wnjxxrv.public.blob.vercel-storage.com/POD360-Promo-4K%20%281%29.mp4";
+  "https://srmv3hwgh7povj6s.public.blob.vercel-storage.com/POD360-Promo-4K%20%281%29.mp4";
 const DemoVideoSrc =
-  "https://by2dpyme9wnjxxrv.public.blob.vercel-storage.com/POD360-Demo-4K-v2%20%281%29.mp4";
+  "https://srmv3hwgh7povj6s.public.blob.vercel-storage.com/POD360-Demo-4K-v2%20%281%29.mp4";
 
 const formatVideoTime = (secs: number) => {
   if (!Number.isFinite(secs) || secs < 0) return "0:00";
