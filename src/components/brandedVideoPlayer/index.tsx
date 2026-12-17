@@ -142,10 +142,28 @@ export const BrandedPromoVideoPlayer = ({
 
   useEffect(() => {
     const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      const active = Boolean(
+        document.fullscreenElement ||
+          (document as unknown as { webkitFullscreenElement?: Element })
+            .webkitFullscreenElement,
+      );
+      setIsFullscreen(active);
+      if (!active) {
+        try {
+          (
+            screen.orientation as unknown as { unlock?: () => void }
+          )?.unlock?.();
+        } catch {
+          // Ignore on browsers that don't support orientation unlock
+        }
+      }
     };
     document.addEventListener("fullscreenchange", onFsChange);
-    return () => document.removeEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFsChange);
+      document.removeEventListener("webkitfullscreenchange", onFsChange);
+    };
   }, []);
 
   const togglePlay = () => {
@@ -193,15 +211,79 @@ export const BrandedPromoVideoPlayer = ({
     setShowSpeedMenu(false);
   };
 
-  const toggleFullscreen = () => {
-    const el = containerRef.current || videoRef.current;
+  const toggleFullscreen = async () => {
+    const el = (containerRef.current || videoRef.current) as
+      | (HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+      | null;
+    const videoEl = videoRef.current as
+      | (HTMLVideoElement & {
+          webkitEnterFullscreen?: () => void;
+          webkitExitFullscreen?: () => void;
+        })
+      | null;
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element;
+      webkitExitFullscreen?: () => Promise<void> | void;
+    };
+
     if (!el) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen?.();
-    } else if (el.requestFullscreen) {
-      el.requestFullscreen();
-    } else if (videoRef.current?.requestFullscreen) {
-      videoRef.current.requestFullscreen();
+
+    const currentlyFullscreen = Boolean(
+      doc.fullscreenElement || doc.webkitFullscreenElement,
+    );
+
+    if (currentlyFullscreen) {
+      try {
+        (
+          screen.orientation as unknown as { unlock?: () => void }
+        )?.unlock?.();
+      } catch {
+        // Ignore
+      }
+      if (doc.exitFullscreen) {
+        await doc.exitFullscreen().catch(() => {});
+      } else if (doc.webkitExitFullscreen) {
+        doc.webkitExitFullscreen();
+      }
+      return;
+    }
+
+    const isMobileOrTablet =
+      window.innerWidth < 1024 ||
+      window.matchMedia("(pointer: coarse)").matches;
+
+    try {
+      if (el.requestFullscreen) {
+        await el.requestFullscreen();
+      } else if (el.webkitRequestFullscreen) {
+        await el.webkitRequestFullscreen();
+      } else if (videoEl?.webkitEnterFullscreen) {
+        // iOS Safari native fullscreen (supports landscape rotation automatically)
+        videoEl.webkitEnterFullscreen();
+        return;
+      }
+
+      if (isMobileOrTablet) {
+        const orientation = screen.orientation as unknown as {
+          lock?: (mode: string) => Promise<void>;
+        };
+        if (orientation?.lock) {
+          try {
+            await orientation.lock("landscape-primary");
+          } catch {
+            try {
+              await orientation.lock("landscape");
+            } catch {
+              // Browser/OS prevented orientation lock
+            }
+          }
+        }
+      }
+    } catch {
+      // Fallback to native iOS/mobile video fullscreen if container fullscreen is rejected
+      if (videoEl?.webkitEnterFullscreen) {
+        videoEl.webkitEnterFullscreen();
+      }
     }
   };
 
@@ -232,7 +314,11 @@ export const BrandedPromoVideoPlayer = ({
           }
         }}
         onVolumeChange={(e) => setIsMuted(e.currentTarget.muted)}
-        className={`w-full h-full ${videoClassName} cursor-pointer ${roundedClass}`}
+        className={`w-full h-full cursor-pointer ${
+          isFullscreen
+            ? "object-contain bg-black rounded-none"
+            : `${videoClassName} ${roundedClass}`
+        }`}
         src={src}
         autoPlay
         muted={initialMuted}
