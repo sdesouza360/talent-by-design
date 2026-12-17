@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 const Logo = "/static/img/POD-logo.svg";
-import { Collapse, Dropdown, initTWE } from "tw-elements";
+import { Dropdown, initTWE } from "tw-elements";
 import { Icon } from "@iconify/react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
@@ -13,7 +13,7 @@ const Header = () => {
   const isSessionActive = !!(token && user);
 
   useEffect(() => {
-    initTWE({ Collapse, Dropdown });
+    initTWE({ Dropdown });
 
     const handleScroll = () => {
       setScrolled(window.scrollY > 50);
@@ -22,6 +22,20 @@ const Header = () => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) setIsMobileMenuOpen(false);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [isMobileMenuOpen]);
 
   const navigate = useNavigate();
   const handleClick = () => {
@@ -40,9 +54,21 @@ const Header = () => {
 
   return (
     <>
+      {/* Full-viewport subtle blurred backdrop when mobile menu is open */}
+      {isMobileMenuOpen && (
+        <div
+          onClick={() => setIsMobileMenuOpen(false)}
+          className="fixed inset-0 z-40 bg-[#0f172a]/30 backdrop-blur-[3px] lg:hidden"
+        />
+      )}
+
       <nav
-        className={`flex-no-wrap sticky top-0 z-50 w-full items-center justify-between py-3 lg:flex-wrap lg:justify-start transition-all duration-300 bg-white/80 backdrop-blur-md ${
-          scrolled ? "shadow-md" : "shadow-none"
+        className={`flex-no-wrap sticky top-0 z-50 w-full items-center justify-between py-3 lg:flex-wrap lg:justify-start transition-all duration-300 ${
+          isMobileMenuOpen
+            ? "bg-white shadow-none border-b-0"
+            : scrolled
+              ? "bg-white/85 backdrop-blur-md shadow-md border-b"
+              : "bg-white/85 backdrop-blur-md shadow-none border-b"
         }`}
       >
         <div className="max-w-screen-2xl mx-auto  xl:px-10 px-4  ">
@@ -52,14 +78,12 @@ const Header = () => {
             </a>
 
             <button
-              className="block border-0 bg-transparent px-2 text-black/50 hover:no-underline hover:shadow-none focus:no-underline focus:shadow-none focus:outline-none focus:ring-0 lg:hidden"
+              className="block border-0 bg-transparent px-2 text-black/50 hover:no-underline hover:shadow-none focus:no-underline focus:shadow-none focus:outline-none focus:ring-0 lg:hidden cursor-pointer"
               type="button"
-              data-twe-collapse-init
-              data-twe-target="#navbarSupportedContent1"
               aria-controls="navbarSupportedContent1"
-              aria-expanded="false"
+              aria-expanded={isMobileMenuOpen}
               aria-label="Toggle navigation"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             >
               <div className="w-6 h-5 relative flex flex-col justify-center items-start">
                 <span
@@ -75,9 +99,12 @@ const Header = () => {
             </button>
 
             <div
-              className="!visible hidden flex-grow basis-[100%] items-center lg:!flex lg:basis-auto mt-3 lg:mt-0 p-0 rounded-lg lg:rounded-none lg:bg-transparent lg:border-none "
+              className={`${
+                isMobileMenuOpen
+                  ? "opacity-100 translate-y-0 pointer-events-auto"
+                  : "opacity-0 -translate-y-2 pointer-events-none lg:opacity-100 lg:translate-y-0 lg:pointer-events-auto"
+              } absolute top-full left-0 right-0 z-50 bg-white shadow-[0_24px_32px_-12px_rgba(26,54,82,0.22)] rounded-b-2xl px-5 pt-4 pb-6 transition-all duration-200 ease-out lg:static lg:z-auto lg:flex lg:flex-grow lg:basis-auto lg:items-center lg:bg-transparent lg:shadow-none lg:rounded-none lg:p-0`}
               id="navbarSupportedContent1"
-              data-twe-collapse-item
             >
               <a
                 className="mb-4 me-5 ms-2 mt-3 items-center text-neutral-900 hover:text-neutral-900 focus:text-neutral-900 lg:mb-0 lg:mt-0 lg:flex hidden"
@@ -87,7 +114,7 @@ const Header = () => {
               </a>
 
               <ul
-                className="list-style-none mx-auto flex flex-col ps-0 lg:flex-row mt-4 lg:mt-0"
+                className="list-style-none mx-auto flex flex-col ps-0 lg:flex-row mt-0"
                 data-twe-navbar-nav-ref
               >
                 <li className="mb-4 lg:mb-0 lg:pe-2" data-twe-nav-item-ref>
@@ -165,17 +192,24 @@ const Header = () => {
                   </a>
                 </li>
 
-                <li>
-                  <div className="relative lg:hidden flex flex-col gap-5 items-start">
+                <li className="lg:hidden border-t border-slate-100 pt-4 mt-1">
+                  <div className="relative flex flex-col gap-4 items-start">
                     <button
                       type="button"
                       className="font-semibold uppercase transition-all text-[var(--secondary-color)] hover:text-[var(--primary-color)] hover:underline"
-                      onClick={handleClick}
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        handleClick();
+                      }}
                     >
                       {isSessionActive ? "Access POD-360™" : "Login"}
                     </button>
 
-                    <Link to="/contact-us" className={ctaButtonClasses}>
+                    <Link
+                      to="/contact-us"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={ctaButtonClasses}
+                    >
                       Book a Demo
                       <Icon
                         icon="mynaui:arrow-right-circle-solid"

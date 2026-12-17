@@ -19,6 +19,7 @@ import TermsOfService from "./screens/termsOfService";
 // Lazy load screens/components
 const Login = lazy(() => import("./screens/login"));
 const Home = lazy(() => import("./screens/landing"));
+const ExploreDemo = lazy(() => import("./screens/exploreDemo"));
 const ContactUs = lazy(() => import("./screens/contactUs"));
 const ForgotPassword = lazy(() => import("./screens/forgotPassword"));
 const AfterSendEmail = lazy(() => import("./screens/afterSendEmail"));
@@ -92,6 +93,7 @@ function App() {
         <Suspense fallback={<Loading />}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/explore-demo" element={<ExploreDemo />} />
             <Route path="/pricing" element={<Pricing />} />
             <Route path="/faq" element={<Faq />} />
             <Route path="/what-we-offer" element={<WhatWeOffer />} />

@@ -224,11 +224,11 @@ input:-webkit-autofill:active {
 }
 
 .heading {
-  @apply mt-3.5 max-w-4xl mx-auto xl:text-6xl md:text-5xl sm:text-4xl text-3xl font-bold text-[var(--dark-primary-color)] uppercase;
+  @apply mt-3.5 xl:text-6xl md:text-5xl text-4xl  font-semibold text-black capitalize;
 }
 
 .badge {
-  @apply text-base font-bold text-[var(--dark-primary-color)] uppercase;
+  @apply text-sm font-bold text-[var(--dark-primary-color)] uppercase;
 }
 
 .sub-heading {

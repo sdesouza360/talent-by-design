@@ -30,639 +30,114 @@ import Footer from "../../components/footer";
 import SafeMarquee from "../../components/brandsMarquee";
 import CtaMarquee from "../../components/ctaMarquee";
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { Modal, Ripple, initTWE } from "tw-elements";
 // import LoginModal from "../../components/loginModal";
 import SpinnerLoader from "../../components/spinnerLoader";
 import { useNavigate } from "react-router-dom";
+import { BrandedPromoVideoPlayer } from "../../components/brandedVideoPlayer";
 
-const PromoVideoSrc =
-  "https://srmv3hwgh7povj6s.public.blob.vercel-storage.com/POD360-Promo-4K%20%281%29.mp4";
-const DemoVideoSrc =
-  "https://srmv3hwgh7povj6s.public.blob.vercel-storage.com/POD360-Demo-4K-v2%20%281%29.mp4";
-
-const formatVideoTime = (secs: number) => {
-  if (!Number.isFinite(secs) || secs < 0) return "0:00";
-  const m = Math.floor(secs / 60);
-  const s = Math.floor(secs % 60);
-  return `${m}:${s < 10 ? "0" : ""}${s}`;
-};
-
-const PLAYBACK_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
-
-const PROMO_CAPTIONS: { start: number; end: number; text: string }[] = [
-  { start: 0.0, end: 4.5, text: "Every year, organizations invest heavily in new technology." },
-  { start: 4.5, end: 9.2, text: "But one question is surprisingly hard to answer:" },
-  { start: 9.2, end: 11.0, text: "Is it working?" },
-  { start: 11.0, end: 13.2, text: "Are people really adopting it?" },
-  { start: 13.2, end: 16.0, text: "Is performance really improving?" },
-  { start: 16.0, end: 19.0, text: "Are the intended benefits being realized?" },
-  { start: 19.0, end: 23.0, text: "For most leaders, it's a guess." },
-  { start: 23.5, end: 27.0, text: "POD-360 is a game changer." },
-  { start: 27.0, end: 31.5, text: "It's purpose-built for organizations on a full digital technology journey," },
-  { start: 31.5, end: 36.5, text: "looking for a strategic partner in benefits realization and change management." },
-  { start: 36.5, end: 42.5, text: "Our secure, proprietary platform, built and hosted in Canada, takes a full holistic view of change performance," },
-  { start: 42.5, end: 47.5, text: "from your people, operations, and digital investment perspectives." },
-  { start: 47.5, end: 52.0, text: "It connects your strategy, your people, and your technology investment" },
-  { start: 52.0, end: 55.5, text: "to outcomes you can measure and improve." },
-  { start: 55.5, end: 59.5, text: "And it works for any digital transformation:" },
-  { start: 59.5, end: 62.0, text: "a new CRM," },
-  { start: 62.0, end: 64.2, text: "an ERP rollout," },
-  { start: 64.2, end: 66.5, text: "AI tools." },
-  { start: 66.5, end: 69.2, text: "POD-360 looks at three things:" },
-  { start: 69.2, end: 72.0, text: "the conditions people work in," },
-  { start: 72.0, end: 74.2, text: "how they actually work," },
-  { start: 74.2, end: 77.2, text: "and the results that follow." },
-  { start: 77.2, end: 81.5, text: "All checked at every stage, from baseline to target," },
-  { start: 81.5, end: 86.5, text: "so your people, operations, and digital investments are supported and improved" },
-  { start: 86.5, end: 90.2, text: "well beyond implementation and go-live." },
-  { start: 90.2, end: 93.5, text: "Transformation isn't about the technology you implement." },
-  { start: 93.5, end: 96.8, text: "It's about the value you create." },
-  { start: 96.8, end: 101.5, text: "With POD-360, measure what matters — and transform with purpose." },
-  { start: 101.5, end: 105.0, text: "Want to see POD-360 in action?" },
-  { start: 105.0, end: 108.5, text: "Watch the short demo." },
-];
-
-const DEMO_CAPTIONS: { start: number; end: number; text: string }[] = [
-  { start: 0.0, end: 4.0, text: "Meet three professionals working toward a common goal:" },
-  { start: 4.0, end: 7.8, text: "turning digital transformation into measurable business value." },
-  { start: 7.8, end: 12.6, text: "In this example, we explore a Microsoft 365 and Copilot transformation." },
-  { start: 12.6, end: 18.2, text: "However, POD-360 is designed to measure the success of any digital transformation initiative." },
-  { start: 18.2, end: 24.5, text: "With POD-360, teams connect strategic objectives, technology adoption, and measurable business outcomes" },
-  { start: 24.5, end: 27.5, text: "in one integrated platform." },
-  { start: 27.5, end: 31.8, text: "Maya starts with the end in mind. What does success look like?" },
-  { start: 31.8, end: 35.8, text: "Here, it's people collaborating with confidence," },
-  { start: 35.8, end: 39.2, text: "and spending less time hunting for information." },
-  { start: 39.2, end: 42.6, text: "She shares the business case and change plan." },
-  { start: 42.6, end: 46.8, text: "POD Insights AI turns them into a measurement plan — in seconds." },
-  { start: 46.8, end: 50.2, text: "Maya stays in control." },
-  { start: 50.2, end: 53.5, text: "She keeps what fits, and changes what doesn't." },
-  { start: 53.5, end: 56.5, text: "One target stands out:" },
-  { start: 56.5, end: 60.5, text: "cutting search time from 12 seconds to 6." },
-  { start: 60.5, end: 63.0, text: "Now it's Avery's turn." },
-  { start: 63.0, end: 66.2, text: "A few quick, confidential questions." },
-  { start: 66.2, end: 71.2, text: "No scores, no judgment — just an honest view of how the change feels." },
-  { start: 71.2, end: 76.2, text: "Avery is one of 912 people who respond." },
-  { start: 76.2, end: 79.0, text: "And here's what they're saying:" },
-  { start: 79.0, end: 82.0, text: "Overall, things are improving." },
-  { start: 82.0, end: 87.2, text: "But employees feel less supported by their managers than managers think." },
-  { start: 87.2, end: 91.2, text: "That's a gap you'd never see in a login report." },
-  { start: 91.2, end: 95.5, text: "POD Insights AI turns data into actionable insights," },
-  { start: 95.5, end: 101.2, text: "helping teams understand where to focus their efforts and accelerate benefits realization." },
-  { start: 101.2, end: 107.8, text: "It recommends manager reinforcement, including training and employee coaching, to improve adoption and usage." },
-  { start: 107.8, end: 111.5, text: "Maya assigns an owner — and a date." },
-  { start: 111.5, end: 116.8, text: "Due to targeted training and coaching on search capabilities in Copilot," },
-  { start: 116.8, end: 122.8, text: "instead of outdated approaches, search time dropped from 12 seconds to 8." },
-  { start: 122.8, end: 126.5, text: "James connects it to the business." },
-  { start: 126.5, end: 130.5, text: "He adds the usage data — every number traceable." },
-  { start: 130.5, end: 136.5, text: "At the next review, active adoption is up to 76%." },
-  { start: 136.5, end: 141.5, text: "Leadership now has a clear view of what's working, where intervention is needed," },
-  { start: 141.5, end: 146.5, text: "and whether the investment is delivering its intended value." },
-  { start: 146.5, end: 150.2, text: "Whatever your digital transformation," },
-  { start: 150.2, end: 155.8, text: "POD-360 helps you connect adoption and performance to measurable business outcomes." },
-  { start: 155.8, end: 162.5, text: "So you can see what's working, where to act, and whether your investment is delivering value." },
-  { start: 162.5, end: 165.5, text: "POD-360." },
-  { start: 165.5, end: 168.0, text: "Measure your investment." },
-  { start: 168.0, end: 170.5, text: "Realize your benefits." },
-  { start: 170.5, end: 173.5, text: "Sustain your transformation." },
-  { start: 173.5, end: 178.0, text: "Get in touch today to set up a discovery call," },
-  { start: 178.0, end: 183.5, text: "and see how POD-360 can work for you and your organization." },
-];
-
-const BrandedPromoVideoPlayer = ({
-  videoRef,
-  containerRef,
-  src = PromoVideoSrc,
-  captions = PROMO_CAPTIONS,
-  initialMuted = true,
-  videoClassName = "object-cover",
-  roundedClass = "",
-  hoverOnlyDesktop = false,
+const HeroPromoVideoCard = ({
+  onExploreDemo,
 }: {
-  videoRef: React.RefObject<HTMLVideoElement | null>;
-  containerRef: React.RefObject<HTMLDivElement | null>;
-  src?: string;
-  captions?: { start: number; end: number; text: string }[];
-  initialMuted?: boolean;
-  videoClassName?: string;
-  roundedClass?: string;
-  hoverOnlyDesktop?: boolean;
+  onExploreDemo: () => void;
 }) => {
-  const [isMuted, setIsMuted] = useState(initialMuted);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isEnded, setIsEnded] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
-  const [playbackRate, setPlaybackRate] = useState(1);
-  const [showSpeedMenu, setShowSpeedMenu] = useState(false);
-  const [captionsEnabled, setCaptionsEnabled] = useState(captions.length > 0);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v || initialMuted) return;
-    v.muted = false;
-    setIsMuted(false);
-    const playPromise = v.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
-        // Fallback to muted autoplay if browser blocks unmuted playback
-        v.muted = true;
-        setIsMuted(true);
-        v.play().catch(() => {});
-      });
-    }
-  }, [initialMuted, videoRef]);
-
-  useEffect(() => {
-    const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    };
-    document.addEventListener("fullscreenchange", onFsChange);
-    return () => document.removeEventListener("fullscreenchange", onFsChange);
-  }, []);
-
-  const togglePlay = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.ended || isEnded) {
-      v.currentTime = 0;
-      setIsEnded(false);
-      v.play();
-      setIsPlaying(true);
-      return;
-    }
-    if (v.paused) {
-      v.play();
-      setIsPlaying(true);
-    } else {
-      v.pause();
-      setIsPlaying(false);
-    }
-  };
-
-  const toggleMute = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    v.muted = !v.muted;
-    setIsMuted(v.muted);
-  };
-
-  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const v = videoRef.current;
-    const nextTime = Number(e.target.value);
-    setCurrentTime(nextTime);
-    if (v) {
-      v.currentTime = nextTime;
-      if (isEnded && nextTime < (v.duration || duration)) {
-        setIsEnded(false);
-      }
-    }
-  };
-
-  const handleSpeedSelect = (rate: number) => {
-    const v = videoRef.current;
-    setPlaybackRate(rate);
-    if (v) v.playbackRate = rate;
-    setShowSpeedMenu(false);
-  };
-
-  const toggleFullscreen = () => {
-    const el = containerRef.current || videoRef.current;
-    if (!el) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen?.();
-    } else if (el.requestFullscreen) {
-      el.requestFullscreen();
-    } else if (videoRef.current?.requestFullscreen) {
-      videoRef.current.requestFullscreen();
-    }
-  };
-
-  const progressPct =
-    duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
-
-  return (
-    <>
-      <video
-        ref={videoRef}
-        onClick={togglePlay}
-        onPlay={() => {
-          setIsPlaying(true);
-          setIsEnded(false);
-        }}
-        onPause={() => setIsPlaying(false)}
-        onEnded={() => {
-          setIsPlaying(false);
-          setIsEnded(true);
-        }}
-        onLoadedMetadata={(e) => {
-          setDuration(e.currentTarget.duration || 0);
-        }}
-        onTimeUpdate={(e) => {
-          setCurrentTime(e.currentTarget.currentTime || 0);
-          if (!duration && e.currentTarget.duration) {
-            setDuration(e.currentTarget.duration);
-          }
-        }}
-        onVolumeChange={(e) => setIsMuted(e.currentTarget.muted)}
-        className={`w-full h-full ${videoClassName} cursor-pointer ${roundedClass}`}
-        src={src}
-        autoPlay
-        muted={initialMuted}
-        playsInline
-        preload="metadata"
-      >
-        Your browser does not support the video tag.
-      </video>
-
-      {/* Center Branded Play Button Overlay when finished (no loop) */}
-      {isEnded && (
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-          <button
-            type="button"
-            onClick={togglePlay}
-            aria-label="Replay intro video"
-            className="pointer-events-auto group/play flex items-center justify-center w-16 h-11 sm:w-20 sm:h-14 rounded-lg bg-gradient-to-br from-[#1a3652]/95 via-[#254e77]/95 to-[#448cd2]/95 hover:from-[#254e77] hover:to-[#448cd2] text-white shadow-[0_10px_24px_rgba(26,54,82,0.45)] border border-white/25 backdrop-blur-sm transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
-          >
-            <Icon
-              icon="solar:play-bold"
-              className="w-5 h-5 sm:w-7 sm:h-7 translate-x-0.5 text-white drop-shadow-sm transition-transform duration-200 group-hover/play:scale-110"
-            />
-          </button>
-        </div>
-      )}
-
-      {/* Real Synced Closed Captions Overlay when CC is enabled */}
-      {captionsEnabled &&
-        captions.length > 0 &&
-        (() => {
-          const activeCue = captions.find(
-            (c) => currentTime >= c.start && currentTime < c.end,
-          );
-          if (!activeCue) return null;
-          return (
-            <div className="pointer-events-none absolute bottom-9 sm:bottom-16 lg:bottom-20 inset-x-3 sm:inset-x-8 z-20 flex justify-center">
-              <div className="w-fit max-w-full sm:max-w-[82%] px-2.5 py-1 sm:px-4 sm:py-2 rounded-md sm:rounded-lg bg-[#1a3652]/90 backdrop-blur-sm border border-white/15 text-white text-[11px] sm:text-base md:text-lg lg:text-xl font-semibold text-center shadow-xl leading-snug">
-                {activeCue.text}
-              </div>
-            </div>
-          );
-        })()}
-
-      {/* POD-360 Branded Bottom Control & Scrub Bar (shows on hover on desktop) */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className={`absolute bottom-0 left-0 right-0 z-30 flex items-center gap-1.5 sm:gap-3.5 px-2 sm:px-5 py-1 sm:py-3 bg-gradient-to-r from-[#1a3652]/95 via-[#254e77]/95 to-[#1a3652]/95 backdrop-blur-md border-t border-white/15 text-white select-none transition-opacity duration-300 ${
-          hoverOnlyDesktop && isPlaying && !isEnded && !showSpeedMenu
-            ? "opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
-            : "opacity-100"
-        }`}
-      >
-        {/* Play / Pause / Replay */}
-        <button
-          type="button"
-          onClick={togglePlay}
-          aria-label={
-            isEnded ? "Replay video" : isPlaying ? "Pause video" : "Play video"
-          }
-          className="flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 rounded-full hover:bg-[#448cd2]/40 transition cursor-pointer shrink-0"
-        >
-          <Icon
-            icon={
-              isEnded
-                ? "solar:restart-bold"
-                : isPlaying
-                  ? "solar:pause-bold"
-                  : "solar:play-bold"
-            }
-            className="w-3.5 h-3.5 sm:w-[19px] sm:h-[19px]"
-          />
-        </button>
-
-        {/* Elapsed Time */}
-        <div className="text-[10.5px] sm:text-[13px] font-bold tabular-nums tracking-tight whitespace-nowrap shrink-0 text-white">
-          {formatVideoTime(currentTime)}
-        </div>
-
-        {/* Interactive Scrub Bar */}
-        <div className="relative flex-1 flex items-center h-5 sm:h-6 group/scrub">
-          <div className="w-full h-[3px] sm:h-1 rounded-full bg-white/35 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-white transition-[width] duration-75"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-          {/* Glowing White Scrub Thumb */}
-          <div
-            className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.95)] ring-1 sm:ring-2 ring-[#448cd2]/50 transition-transform group-hover/scrub:scale-125"
-            style={{ left: `${progressPct}%` }}
-          />
-          <input
-            type="range"
-            aria-label="Seek video timeline"
-            min={0}
-            max={duration || 100}
-            step={0.1}
-            value={currentTime}
-            onChange={handleSeek}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-          />
-        </div>
-
-        {/* Right Utility Controls: CC, Mute, Gear (Speed), Fullscreen */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          {/* Closed Captions (CC) */}
-          {captions.length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                const next = !captionsEnabled;
-                setCaptionsEnabled(next);
-                const tracks = videoRef.current?.textTracks;
-                if (tracks && tracks.length > 0) {
-                  for (let i = 0; i < tracks.length; i++) {
-                    tracks[i].mode = next ? "showing" : "hidden";
-                  }
-                }
-              }}
-              aria-label={captionsEnabled ? "Disable captions" : "Enable captions"}
-              title={captionsEnabled ? "Captions On" : "Captions Off"}
-              className={`flex items-center justify-center px-1.5 h-5 sm:px-2 sm:h-7 rounded-[4px] sm:rounded-[5px] border-[1.5px] sm:border-2 text-[9.5px] sm:text-xs font-black tracking-tight leading-none transition cursor-pointer ${
-                captionsEnabled
-                  ? "bg-white text-[#1a3652] border-white"
-                  : "bg-transparent text-white border-white/90 hover:bg-[#448cd2]/40"
-              }`}
-            >
-              CC
-            </button>
-          )}
-
-          {/* Mute / Unmute */}
-          <button
-            type="button"
-            onClick={toggleMute}
-            aria-label={isMuted ? "Unmute video" : "Mute video"}
-            title={isMuted ? "Unmute" : "Mute"}
-            className="flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 rounded-full hover:bg-[#448cd2]/40 transition cursor-pointer"
-          >
-            <Icon
-              icon={
-                isMuted ? "solar:volume-cross-bold" : "solar:volume-loud-bold"
-              }
-              className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]"
-            />
-          </button>
-
-          {/* Speed Selector (Gear) */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setShowSpeedMenu((prev) => !prev)}
-              aria-label="Playback speed"
-              title={`Playback speed (${playbackRate}x)`}
-              className={`flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 rounded-full transition cursor-pointer ${
-                showSpeedMenu ? "bg-[#448cd2]/50" : "hover:bg-[#448cd2]/40"
-              }`}
-            >
-              <Icon
-                icon="solar:settings-bold"
-                className="w-3.5 h-3.5 sm:w-[18px] sm:h-[18px]"
-              />
-            </button>
-            {showSpeedMenu && (
-              <div className="absolute bottom-9 sm:bottom-11 right-0 z-40 bg-[#1a3652]/95 backdrop-blur-md border border-white/20 rounded-lg shadow-2xl py-1 sm:py-1.5 min-w-[84px] sm:min-w-[96px]">
-                {PLAYBACK_SPEEDS.map((rate) => (
-                  <button
-                    key={rate}
-                    type="button"
-                    onClick={() => handleSpeedSelect(rate)}
-                    className={`w-full text-left px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 sm:gap-2 hover:bg-[#448cd2]/40 transition cursor-pointer ${
-                      playbackRate === rate
-                        ? "text-white bg-white/15"
-                        : "text-white/90"
-                    }`}
-                  >
-                    <span className="w-3 sm:w-3.5 inline-flex items-center justify-center">
-                      {playbackRate === rate && (
-                        <Icon icon="lucide:check" width={12} />
-                      )}
-                    </span>
-                    <span>{rate}x</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Fullscreen */}
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen video"}
-            title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-            className="flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 rounded-full hover:bg-[#448cd2]/40 transition cursor-pointer"
-          >
-            <Icon
-              icon={
-                isFullscreen
-                  ? "solar:quit-full-screen-bold"
-                  : "solar:full-screen-bold"
-              }
-              className="w-3.5 h-3.5 sm:w-[17px] sm:h-[17px]"
-            />
-          </button>
-        </div>
-      </div>
-    </>
-  );
-};
-
-const DesktopScrollExpandPromoVideo = () => {
-  const runwayRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: runwayRef,
-    offset: ["start 80%", "end end"],
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 85,
-    damping: 22,
-    mass: 0.35,
-  });
-
-  // 1. GPU-only 3D unfold + full-bleed 100% viewport takeover (62% -> 100% holds at 100%)
-  const scale = useTransform(smoothProgress, [0, 0.62, 1], [0.6, 1, 1]);
-  const rotateX = useTransform(smoothProgress, [0, 0.58, 1], [12, 0, 0]);
-  const translateY = useTransform(smoothProgress, [0, 0.58, 1], [24, 0, 0]);
-  const borderRadius = useTransform(smoothProgress, [0, 0.62, 1], [28, 0, 0]);
-
-  const hintOpacity = useTransform(smoothProgress, [0, 0.18], [1, 0]);
-
-  return (
-    <section
-      ref={runwayRef}
-      className="relative z-[90] w-full h-[200vh] sm:h-[225vh] sm:mt-14 mt-8"
-    >
-      <div className="sticky top-0 z-[90] h-screen w-full flex flex-col items-center justify-center overflow-hidden bg-transparent">
-        {/* 3D Perspective Full-Bleed Cinema Stage */}
-        <div
-          className="relative z-20 w-full h-full flex items-center justify-center"
-          style={{ perspective: "1500px" }}
-        >
-          <motion.div
-            ref={stageRef}
-            style={{
-              scale,
-              rotateX,
-              y: translateY,
-              borderRadius,
-              transformOrigin: "center center",
-            }}
-            className="relative w-full aspect-video max-h-screen max-w-none overflow-hidden  will-change-transform group flex items-center justify-center"
-          >
-            <BrandedPromoVideoPlayer
-              videoRef={videoRef}
-              containerRef={stageRef}
-              hoverOnlyDesktop
-            />
-          </motion.div>
-        </div>
-
-        {/* Subtle Scroll-to-Expand Cue */}
-        <motion.div
-          style={{ opacity: hintOpacity }}
-          className="pointer-events-none absolute bottom-6 z-30 flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-[#448cd2]/25 shadow-sm text-[11px] font-bold tracking-[0.14em] text-[#1a3652] uppercase"
-        >
-          <Icon
-            icon="solar:mouse-minimalistic-linear"
-            width={16}
-            className="animate-bounce text-[var(--primary-color)]"
-          />
-          <span>Scroll to immerse</span>
-        </motion.div>
-      </div>
-    </section>
-  );
-};
-
-const MobilePromoVideoCard = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  return (
-    <section className="flex justify-center items-center w-full sm:mt-14 mt-8 mb-2 px-4">
-      <div className="flex justify-center items-center outline outline-1 p-2.5 sm:p-3.5 outline-[#448cd24a] rounded-lg bg-white w-full max-w-3xl">
-        <div
-          ref={containerRef}
-          className="relative w-full aspect-video rounded-md overflow-hidden "
-        >
-          <BrandedPromoVideoPlayer
-            videoRef={videoRef}
-            containerRef={containerRef}
-            roundedClass="rounded-md"
-          />
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const ScrollExpandPromoVideo = () => {
-  const [isMobile, setIsMobile] = useState(
-    typeof window !== "undefined" ? window.innerWidth <= 1024 : false,
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1024px)");
-    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
-    setIsMobile(mq.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  if (isMobile) {
-    return <MobilePromoVideoCard />;
-  }
-
-  return <DesktopScrollExpandPromoVideo />;
-};
-
-const DemoVideoModal = () => {
-  const modalRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [isModalActive, setIsModalActive] = useState(false);
-
-  useEffect(() => {
-    const el = modalRef.current;
-    if (!el) return;
-    const handleShow = () => setIsModalActive(true);
-    const handleHidden = () => setIsModalActive(false);
-    el.addEventListener("show.twe.modal", handleShow);
-    el.addEventListener("hidden.twe.modal", handleHidden);
-    return () => {
-      el.removeEventListener("show.twe.modal", handleShow);
-      el.removeEventListener("hidden.twe.modal", handleHidden);
-    };
-  }, []);
 
   return (
     <div
-      ref={modalRef}
-      data-twe-modal-init
-      className="fixed left-0 top-0 z-[1055] hidden h-full w-full overflow-y-auto overflow-x-hidden outline-none"
-      id="demoVideoModal"
-      tabIndex={-1}
-      aria-labelledby="demoVideoModalTitle"
-      aria-modal="true"
-      role="dialog"
-      data-twe-backdrop="static"
+      className="relative w-full overflow-hidden rounded-[26px] sm:rounded-[34px] lg:py-16 md:py-12 py-6 lg:px-12 md:px-10 px-6 shadow-[0_24px_70px_rgba(26,54,82,0.12)]"
+      style={{
+        background:
+          "linear-gradient(135deg, #448cd2 0%, #7cc6fe 48%, #d8ecff 100%)",
+      }}
     >
+      {/* Live Liquid-Pastel Rotating Aurora Background (GPU-only transform) */}
       <div
-        data-twe-modal-dialog-ref
-        className="pointer-events-none relative flex min-h-[calc(100%-1rem)] w-auto translate-y-[-50px] items-center opacity-0 transition-all duration-300 ease-in-out max-w-4xl mx-auto px-4"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden bg-[#eef7ff]"
       >
-        <div className="pointer-events-auto relative flex max-w-4xl w-full flex-col rounded-2xl border-none bg-white bg-clip-padding text-current shadow-4 outline-none">
-          <div className="flex flex-shrink-0 items-center justify-between rounded-t-md p-4 sm:pb-0 pb-2">
-            <h5
-              className="sm:text-xl text-lg text-[var(--secondary-color)] font-bold"
-              id="demoVideoModalTitle"
-            >
-              POD-360™ Platform Demo
-            </h5>
-            <button
-              type="button"
-              data-twe-modal-dismiss
-              aria-label="Close demo video modal"
-              className="text-neutral-500 hover:text-neutral-800 cursor-pointer"
-            >
-              <Icon icon="material-symbols:close" width="24" />
-            </button>
-          </div>
+        {/* Slow-spinning full-frame conic aurora wash */}
+        <div
+          className="absolute -inset-[55%] opacity-90 will-change-transform"
+          style={{
+            background:
+              "conic-gradient(from 0deg at 50% 50%, #38e8ff 0deg, #60a5fa 65deg, #f3d9ff 140deg, #fbcfe8 195deg, #bef264 265deg, #5eead4 320deg, #38e8ff 360deg)",
+            filter: "blur(56px)",
+            animation: "podHeroSpin 14s linear infinite",
+          }}
+        />
+        {/* Drifting luminous pastel blobs for organic breathing motion */}
+        <div
+          className="absolute -top-24 -right-16 w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full opacity-80 blur-3xl will-change-transform"
+          style={{
+            background: "radial-gradient(circle, #38e8ff 0%, transparent 68%)",
+            animation: "podHeroBlob1 9s ease-in-out infinite alternate",
+          }}
+        />
+        <div
+          className="absolute -top-20 -left-16 w-80 h-80 sm:w-[400px] sm:h-[400px] rounded-full opacity-85 blur-3xl will-change-transform"
+          style={{
+            background: "radial-gradient(circle, #f5d0fe 0%, transparent 70%)",
+            animation: "podHeroBlob2 11s ease-in-out infinite alternate",
+          }}
+        />
+        <div
+          className="absolute -bottom-24 -left-12 w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full opacity-80 blur-3xl will-change-transform"
+          style={{
+            background: "radial-gradient(circle, #bef264 0%, transparent 68%)",
+            animation: "podHeroBlob3 12s ease-in-out infinite alternate",
+          }}
+        />
+        <div
+          className="absolute -bottom-20 -right-12 w-72 h-72 sm:w-96 sm:h-96 rounded-full opacity-75 blur-3xl will-change-transform"
+          style={{
+            background: "radial-gradient(circle, #448cd2 0%, transparent 70%)",
+            animation: "podHeroBlob2 13s ease-in-out infinite alternate-reverse",
+          }}
+        />
+      </div>
 
-          <div className="relative p-4">
-            <div
-              ref={containerRef}
-              className="relative w-full aspect-video rounded-xl  overflow-hidden border border-[#E8E8E8] group flex items-center justify-center"
-            >
-              {isModalActive && (
-                <BrandedPromoVideoPlayer
-                  videoRef={videoRef}
-                  containerRef={containerRef}
-                  src={DemoVideoSrc}
-                  captions={DEMO_CAPTIONS}
-                  initialMuted={false}
-                  videoClassName="object-contain"
-                  roundedClass="rounded-xl"
-                  hoverOnlyDesktop
-                />
-              )}
-            </div>
-          </div>
-        </div>
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            @keyframes podHeroSpin {
+              from { transform: rotate(0deg) scale(1.1); }
+              to { transform: rotate(360deg) scale(1.1); }
+            }
+            @keyframes podHeroBlob1 {
+              0% { transform: translate3d(0%, 0%, 0) scale(1); }
+              50% { transform: translate3d(-24%, 20%, 0) scale(1.18); }
+              100% { transform: translate3d(-10%, 34%, 0) scale(0.95); }
+            }
+            @keyframes podHeroBlob2 {
+              0% { transform: translate3d(0%, 0%, 0) scale(1.05); }
+              50% { transform: translate3d(28%, 18%, 0) scale(1.22); }
+              100% { transform: translate3d(14%, -12%, 0) scale(0.96); }
+            }
+            @keyframes podHeroBlob3 {
+              0% { transform: translate3d(0%, 0%, 0) scale(1); }
+              50% { transform: translate3d(26%, -22%, 0) scale(1.2); }
+              100% { transform: translate3d(-8%, -14%, 0) scale(1.04); }
+            }
+          `,
+        }}
+      />
+
+      <div
+        ref={containerRef}
+        className="relative z-10 isolate [transform:translateZ(0)] w-full aspect-video rounded-[14px] sm:rounded-[18px] overflow-hidden ring-[5px] sm:ring-[7px] ring-white shadow-[0_18px_45px_rgba(26,54,82,0.20)] group flex items-center justify-center"
+      >
+        <BrandedPromoVideoPlayer
+          videoRef={videoRef}
+          containerRef={containerRef}
+          roundedClass="rounded-[14px] sm:rounded-[18px]"
+          hoverOnlyDesktop
+          endCta={{
+            label: "Explore the Demo",
+            onClick: onExploreDemo,
+          }}
+        />
       </div>
     </div>
   );
@@ -745,300 +220,75 @@ const Home = () => {
       <Header />
 
       {/* Hero Section Start */}
-      <div className="relative md:pt-20 pt-12 overflow-x-clip " id="hero-bg">
-        <div className="bg-svg !w-full absolute left-1/2 -translate-x-1/2 z-0 pointer-events-none pt-4">
-          <svg
-            width="2025"
-            height="591"
-            viewBox="0 0 2025 591"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              id="smoothPath"
-              d="M45.0029 507.481C74.1029 504.764 125.503 505.412 190.503 493.894
-    C255.503 482.377 290.203 476.494 370.003 449.894
-    C449.803 423.294 515.403 393.577 589.503 360.894
-    C663.603 328.212 693.203 321.981 740.503 286.481
-    C787.803 250.981 818.103 225.912 826.003 183.394
-    C833.903 140.877 812.003 100.994 780.003 73.8944
-    C748.003 46.7944 706.203 40.3944 666.003 47.8944
-    C625.803 55.3944 599.603 72.8944 579.003 111.394
-    C558.403 149.894 560.903 190.494 563.003 240.394
-    C565.103 290.294 575.703 323.577 589.503 360.894
-    C603.303 398.212 593.903 395.481 632.003 426.981
-    C670.103 458.481 715.703 494.713 780.003 518.394
-    C844.303 542.076 881.903 545.388 953.503 545.388
-    C1025.1 545.388 1068.7 537.493 1138 518.394
-    C1207.3 499.296 1254.9 470.677 1300 449.894
-    C1345.1 429.112 1333.2 433.864 1363.5 414.481
-    C1393.8 395.098 1418.5 387.798 1451.5 352.981
-    C1484.5 318.164 1518.1 285.412 1528.5 240.394
-    C1538.9 195.377 1529.9 161.194 1503.5 127.894
-    C1477.1 94.5944 1440.8 73.8944 1396.5 73.8944
-    C1352.2 73.8944 1311.5 94.5944 1282 127.894
-    C1252.5 161.194 1243.6 193.794 1249 240.394
-    C1254.4 286.994 1286.1 326.077 1309 360.894
-    C1331.9 395.712 1335 395.181 1363.5 414.481
-    C1392 433.781 1397.7 444.494 1451.5 457.394
-    C1505.3 470.294 1559.9 487.564 1632.5 478.981
-    C1705.1 470.398 1745 454.381 1814.5 414.481
-    C1884 374.581 1946.9 306.481 1980 279.481"
-              stroke="url(#grad)"
-            />
+      <div
+        className="relative py-10 md:py-16 lg:py-20 overflow-x-clip bg-white"
+        id="hero-bg"
+      >
+        <div className="relative z-10 max-w-screen-2xl mx-auto xl:px-10 px-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+            {/* Left Column: Original POD-360 Heading, Copy & Buttons in Split Layout */}
+            <div className="lg:col-span-6 md:text-left text-center">
+              {/* <h4 className="badge !mx-0">
+                TRUSTED STRATEGIC PARTNER FOR THE MODERN WORKPLACE
+              </h4> */}
+              <h1 className="heading md:!text-left">
+               clarity for leaders. stability for teams. proven value for the business.
+              </h1>
+              <p className="sm:text-lg text-base text-black font-medium mt-4 sm:mb-8 mb-5">
+                Most transformation efforts don&apos;t fail on delivery they
+                fail to <strong> prove their value.</strong> Teams finish{" "}
+                <strong>&quot;on time and on budget&quot;</strong> and still
+                can&apos;t show <strong>what it was worth,</strong> because no
+                one defined the benefit, owned it, or tracked it past go-live.{" "}
+                <strong> POD-360™ </strong> is a{" "}
+                <strong> benefit realization lifecycle platform.</strong> We
+                help you{" "}
+                <strong>
+                  {" "}
+                  identify what value a change should create, assign someone
+                  accountable{" "}
+                </strong>{" "}
+                for it, and <strong> track it</strong> from readiness diagnosis
+                all the way to <strong>realized business impact.</strong>
+              </p>
+              <div className="flex md:justify-start justify-center sm:flex-nowrap flex-wrap gap-4">
+                <button
+                  type="button"
+                  onClick={() => navigate("/explore-demo")}
+                  className="group text-white rounded-full py-2.5 pl-5 pr-3.5 flex items-center gap-1.5 font-semibold sm:text-lg text-base uppercase bg-gradient-to-r from-[var(--dark-primary-color)] to-[var(--primary-color)] cursor-pointer whitespace-nowrap"
+                >
+                  Explore the Demo
+                  <Icon
+                    icon="mynaui:arrow-right-circle-solid"
+                    width="24"
+                    height="24"
+                    className="-rotate-45 group-hover:rotate-0 transition-transform duration-300"
+                  />
+                </button>
+                <button
+                  type="button"
+                  className="group text-[var(--primary-color)] rounded-full py-2.5 pl-5 pr-3.5 flex items-center gap-1.5 font-semibold sm:text-lg text-base uppercase border-solid border-[var(--primary-color)] border cursor-pointer whitespace-nowrap"
+                  onClick={() => navigate("/contact-us")}
+                >
+                  BOOK A FREE CONSULT
+                  <Icon
+                    icon="mynaui:arrow-right-circle-solid"
+                    width="24"
+                    height="24"
+                    className="-rotate-45 group-hover:rotate-0 transition-transform duration-300"
+                  />
+                </button>
+              </div>
+            </div>
 
-            <defs>
-              <linearGradient
-                id="grad"
-                x1="0"
-                y1="0"
-                x2="2025"
-                y2="0"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#E4F0FC" />
-                <stop offset="1" stopColor="#C7E0F8" />
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
-        <div className="relative z-10 max-w-5xl mx-auto text-center px-4">
-          <h4 className="badge">
-            TRUSTED STRATEGIC PARTNER FOR THE MODERN WORKPLACE
-          </h4>
-          <h1 className="heading">
-            CLARITY FOR LEADERS. <br /> STABILITY FOR TEAMS. <br /> PROVEN VALUE
-            FOR THE BUSINESS.
-          </h1>
-          {/* <p className="lg:text-xl sm:text-lg text-base text-[var(--dark-primary-color)] font-medium md:px-10 sm:mt-4 mt-2.5">
-            Most transformation efforts don't fail on delivery they fail to <strong> prove their value.</strong> Teams finish <strong>"on time and on budget"</strong>  and still can't show <strong>what it was worth,</strong>  because no one defined the benefit, owned it, or tracked it past go-live.
-          </p> */}
-          <p className="sm:text-lg text-base text-[var(--dark-primary-color)] font-medium md:px-7 mt-4 sm:mb-10 mb-5">
-            Most transformation efforts don't fail on delivery they fail to{" "}
-            <strong> prove their value.</strong> Teams finish{" "}
-            <strong>"on time and on budget"</strong> and still can't show{" "}
-            <strong>what it was worth,</strong> because no one defined the
-            benefit, owned it, or tracked it past go-live.{" "}
-            <strong> POD-360™ </strong> is a{" "}
-            <strong> benefit realization lifecycle platform.</strong> We help
-            you{" "}
-            <strong>
-              {" "}
-              identify what value a change should create, assign someone
-              accountable{" "}
-            </strong>{" "}
-            for it, and <strong> track it</strong> from readiness diagnosis all
-            the way to <strong>realized business impact.</strong>
-          </p>
-          <div className="flex justify-center sm:flex-nowrap flex-wrap gap-5">
-            <button
-              type="button"
-              data-twe-toggle="modal"
-              data-twe-target="#demoVideoModal"
-              className="group text-white rounded-full py-2.5 pl-5 pr-3.5 flex items-center gap-1.5 font-semibold sm:text-lg text-base uppercase bg-gradient-to-r from-[var(--dark-primary-color)] to-[var(--primary-color)] cursor-pointer"
-            >
-              Explore the Demo
-              <Icon
-                icon="mynaui:arrow-right-circle-solid"
-                width="24"
-                height="24"
-                className="-rotate-45 group-hover:rotate-0 transition-transform duration-300"
+            {/* Right Column: Lattice-Style Gradient Frame + Branded 4K Promo Video */}
+            <div className="lg:col-span-6">
+              <HeroPromoVideoCard
+                onExploreDemo={() => navigate("/explore-demo")}
               />
-            </button>
-            <button
-              type="button"
-              className="group text-[var(--primary-color)] rounded-full py-2.5 pl-5 pr-3.5 flex items-center gap-1.5 font-semibold sm:text-lg text-base uppercase border-solid border-[var(--primary-color)] border"
-              onClick={() => navigate("/contact-us")}
-            >
-              BOOK A FREE CONSULT
-              <Icon
-                icon="mynaui:arrow-right-circle-solid"
-                width="24"
-                height="24"
-                className="-rotate-45 group-hover:rotate-0 transition-transform duration-300"
-              />
-            </button>
+            </div>
           </div>
-
-          {/* <div className="lg:mt-32 sm:mt-20 mt-10 lg:mb-40 mb-20 relative max-w-5xl mx-auto px-4 group">
-            <div className="absolute inset-0 z-20 pointer-events-none hidden lg:block">
-              <div className="absolute -top-24 -left-20 flex flex-col items-center animate-[fadeSlideDown_1s_ease-out_forwards]">
-                <div className="bg-white/95 backdrop-blur-2xl px-5 py-3 rounded-2xl shadow-2xl border border-[var(--primary-color)]/20 flex flex-col items-center">
-                  <span className="text-[10px] font-black text-[var(--dark-primary-color)] uppercase tracking-[0.2em]">
-                    Real-time Readiness
-                  </span>
-                  <span className="text-[9px] font-bold text-[var(--primary-color)] mt-1 opacity-70">
-                    92% READINESS SCORE
-                  </span>
-                </div>
-                <svg
-                  width="120"
-                  height="120"
-                  viewBox="0 0 120 120"
-                  className="mt-2"
-                >
-                  <path
-                    d="M60 0 Q 60 60 120 120"
-                    fill="none"
-                    stroke="var(--primary-color)"
-                    strokeWidth="1"
-                    strokeDasharray="4 4"
-                    className="opacity-20"
-                  />
-                  <circle r="2.5" fill="var(--primary-color)">
-                    <animateMotion
-                      dur="3s"
-                      repeatCount="indefinite"
-                      path="M60 0 Q 60 60 120 120"
-                    />
-                  </circle>
-                </svg>
-              </div>
-
-              <div className="absolute -top-24 -right-20 flex flex-col items-center animate-[fadeSlideDown_1.2s_ease-out_forwards]">
-                <div className="bg-white/95 backdrop-blur-2xl px-5 py-3 rounded-2xl shadow-2xl border border-[var(--primary-color)]/20 flex flex-col items-center">
-                  <span className="text-[10px] font-black text-[var(--dark-primary-color)] uppercase tracking-[0.2em]">
-                    Operational Steadiness
-                  </span>
-                  <span className="text-[9px] font-bold text-[var(--primary-color)] mt-1 opacity-70">
-                    STABLE FLOW ACTIVE
-                  </span>
-                </div>
-                <svg
-                  width="120"
-                  height="120"
-                  viewBox="0 0 120 120"
-                  className="mt-2"
-                >
-                  <path
-                    d="M60 0 Q 60 60 0 120"
-                    fill="none"
-                    stroke="var(--primary-color)"
-                    strokeWidth="1"
-                    strokeDasharray="4 4"
-                    className="opacity-20"
-                  />
-                  <circle r="2.5" fill="var(--primary-color)">
-                    <animateMotion
-                      dur="3.8s"
-                      repeatCount="indefinite"
-                      path="M60 0 Q 60 60 0 120"
-                    />
-                  </circle>
-                </svg>
-              </div>
-
-              <div className="absolute -bottom-24 -left-20 flex flex-col items-center animate-[fadeSlideUp_1.4s_ease-out_forwards]">
-                <svg
-                  width="120"
-                  height="120"
-                  viewBox="0 0 120 120"
-                  className="mb-2"
-                >
-                  <path
-                    d="M120 0 Q 60 60 60 120"
-                    fill="none"
-                    stroke="var(--primary-color)"
-                    strokeWidth="1"
-                    strokeDasharray="4 4"
-                    className="opacity-20"
-                  />
-                  <circle r="2.5" fill="var(--primary-color)">
-                    <animateMotion
-                      dur="3.4s"
-                      repeatCount="indefinite"
-                      path="M120 0 Q 60 60 60 120"
-                    />
-                  </circle>
-                </svg>
-                <div className="bg-white/95 backdrop-blur-2xl px-5 py-3 rounded-2xl shadow-2xl border border-[var(--primary-color)]/20 flex flex-col items-center">
-                  <span className="text-[10px] font-black text-[var(--dark-primary-color)] uppercase tracking-[0.2em]">
-                    Digital Fluency
-                  </span>
-                  <span className="text-[9px] font-bold text-[var(--primary-color)] mt-1 opacity-70">
-                    SYSTEM INTEGRITY VERIFIED
-                  </span>
-                </div>
-              </div>
-
-              <div className="absolute -bottom-24 -right-20 flex flex-col items-center animate-[fadeSlideUp_1.6s_ease-out_forwards]">
-                <svg
-                  width="120"
-                  height="120"
-                  viewBox="0 0 120 120"
-                  className="mb-2"
-                >
-                  <path
-                    d="M0 0 Q 60 60 60 120"
-                    fill="none"
-                    stroke="var(--primary-color)"
-                    strokeWidth="1"
-                    strokeDasharray="4 4"
-                    className="opacity-20"
-                  />
-                  <circle r="2.5" fill="var(--primary-color)">
-                    <animateMotion
-                      dur="4.2s"
-                      repeatCount="indefinite"
-                      path="M0 0 Q 60 60 60 120"
-                    />
-                  </circle>
-                </svg>
-                <div className="bg-white/95 backdrop-blur-2xl px-5 py-3 rounded-2xl shadow-2xl border border-[var(--primary-color)]/20 flex flex-col items-center">
-                  <span className="text-[10px] font-black text-[var(--dark-primary-color)] uppercase tracking-[0.2em]">
-                    Leadership Intelligence
-                  </span>
-                  <span className="text-[9px] font-bold text-[var(--primary-color)] mt-1 opacity-70">
-                    ACTIONABLE INSIGHTS GENERATED
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="relative z-10 rounded-xl bg-white md:p-10 p-4 shadow-[0_50px_100px_-20px_rgba(68,140,210,0.2)] border border-gray-100 transition-all duration-1000 ease-out group-hover:shadow-[0_80px_150px_-30px_rgba(68,140,210,0.3)] group-hover:-translate-y-2">
-              <div className="relative overflow-hidden">
-                <img
-                  src={HeroImg}
-                  alt="Hero Img"
-                  className="w-full h-auto transition-transform duration-1000 group-hover:scale-[1.01]"
-                />
-
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none">
-                  <div className="w-12 h-12 bg-[var(--primary-color)]/20 rounded-full blur-xl animate-pulse"></div>
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-[var(--primary-color)] rounded-full shadow-[0_0_20px_var(--primary-color)] animate-pulse"></div>
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 border border-[var(--primary-color)]/30 rounded-full animate-[ping_3s_linear_infinite]"></div>
-                </div>
-
-                <div className="absolute inset-0 z-20 pointer-events-none">
-                  <div className="absolute top-[20%] left-[15%] w-2 h-2 bg-[var(--primary-color)] rounded-full animate-pulse shadow-[0_0_10px_var(--primary-color)]"></div>
-                  <div className="absolute top-[20%] right-[15%] w-2 h-2 bg-[var(--primary-color)] rounded-full animate-pulse shadow-[0_0_10px_var(--primary-color)] [animation-delay:0.5s]"></div>
-                  <div className="absolute bottom-[20%] left-[15%] w-2 h-2 bg-[var(--primary-color)] rounded-full animate-pulse shadow-[0_0_10px_var(--primary-color)] [animation-delay:1s]"></div>
-                  <div className="absolute bottom-[20%] right-[15%] w-2 h-2 bg-[var(--primary-color)] rounded-full animate-pulse shadow-[0_0_10px_var(--primary-color)] [animation-delay:1.5s]"></div>
-                </div>
-
-                <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-white/10 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
-              </div>
-            </div>
-
-            <div className="absolute -top-40 -right-40 w-96 h-96 bg-[var(--primary-color)]/5 rounded-full blur-[140px] -z-10 animate-pulse"></div>
-            <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-[var(--dark-primary-color)]/5 rounded-full blur-[140px] -z-10"></div>
-
-            <style
-              dangerouslySetInnerHTML={{
-                __html: `
-              @keyframes fadeSlideDown {
-                from { opacity: 0; transform: translateY(-40px); }
-                to { opacity: 1; transform: translateY(0); }
-              }
-              @keyframes fadeSlideUp {
-                from { opacity: 0; transform: translateY(40px); }
-                to { opacity: 1; transform: translateY(0); }
-              }
-            `,
-              }}
-            />
-          </div> */}
         </div>
-        <ScrollExpandPromoVideo />
       </div>
       {/* Hero Section End */}
 
@@ -2263,7 +1513,6 @@ const Home = () => {
       {/* Build  Resilient End*/}
 
       {/* <LoginModal /> */}
-      <DemoVideoModal />
     </>
   );
 };
