@@ -19,7 +19,7 @@ const Access1 = "/static/img/icons/access1.svg";
 const Access2 = "/static/img/icons/access2.svg";
 const Access3 = "/static/img/icons/access3.svg";
 const Access4 = "/static/img/icons/access4.svg";
-const PodLogo = "/static/img/POD-logo.svg";
+const PodLogo = "/static/img/POD-360-xmas.png";
 const PodInsightLogo = "/static/img/POD-insight.svg";
 // const HeroImg = "/static/img/hero-img.png";
 // const Test = "/static/img/test.png";
@@ -93,7 +93,8 @@ const HeroPromoVideoCard = ({
           className="absolute -bottom-20 -right-12 w-72 h-72 sm:w-96 sm:h-96 rounded-full opacity-75 blur-3xl will-change-transform"
           style={{
             background: "radial-gradient(circle, #448cd2 0%, transparent 70%)",
-            animation: "podHeroBlob2 13s ease-in-out infinite alternate-reverse",
+            animation:
+              "podHeroBlob2 13s ease-in-out infinite alternate-reverse",
           }}
         />
       </div>
@@ -232,7 +233,8 @@ const Home = () => {
                 TRUSTED STRATEGIC PARTNER FOR THE MODERN WORKPLACE
               </h4> */}
               <h1 className="heading md:!text-left">
-               clarity for leaders. stability for teams. proven value for the business.
+                clarity for leaders. stability for teams. proven value for the
+                business.
               </h1>
               <p className="sm:text-lg text-base text-black font-medium mt-4 sm:mb-8 mb-5">
                 Most transformation efforts don&apos;t fail on delivery they

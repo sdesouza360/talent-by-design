@@ -1,4 +1,4 @@
-const FooterLogo = "/static/img/pod-footer-logo.svg";
+const FooterLogo = "/static/img/POD-360-xmas-white.png";
 const Facebook = "/static/img/icons/facebook-icon.svg";
 const Instagram = "/static/img/icons/instagram-icon.svg";
 const Twitter = "/static/img/icons/twitter.svg";

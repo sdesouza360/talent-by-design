@@ -2,7 +2,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "@iconify/react";
 import { useEffect, useState } from "react";
 import api from "../../services/axios";
-const DashboardLogo = "/static/img/POD-logo.svg";
+const DashboardLogo = "/static/img/POD-360-xmas.png";
 const PlaceholderOrgLogo = "/static/img/org-ph.svg";
 const ProfilePlaceholderImg = "/static/img/ic-profile-ph.svg";
 import { Tooltip } from "react-tooltip";

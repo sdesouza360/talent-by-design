@@ -340,7 +340,9 @@ const ExploreDemo = () => {
                             handleFieldChange("industry", e.target.value)
                           }
                           className={`appearance-none font-medium text-sm w-full p-3 pr-9 border rounded-lg bg-white transition-all outline-none focus-within:shadow-[0_0_1px_rgba(45,93,130,0.5)] cursor-pointer ${
-                            formData.industry ? "text-[#5D5D5D]" : "text-[#9CA3AF]"
+                            formData.industry
+                              ? "text-[#5D5D5D]"
+                              : "text-[#9CA3AF]"
                           } ${
                             errors.industry
                               ? "border-red-500"
@@ -495,79 +497,79 @@ const ExploreDemo = () => {
       ) : (
         /* Unlocked Demo Video Section */
         <section className="relative isolate sm:pt-24 pt-16 pb-20 px-4 z-0 overflow-hidden">
-            <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none bg-[linear-gradient(53deg,rgba(237,245,253,0.3)_75%,#e4f0fc_100%)]">
-              <div className="absolute inset-0 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:48px_48px] opacity-[0.3] [mask-image:radial-gradient(ellipse_80%_60%_at_50%_0%,#000_70%,transparent_110%)]" />
-              <div
-                className="absolute -top-[20%] -left-[10%] w-[600px] h-[600px] bg-gradient-to-br from-[var(--primary-color)] via-[#C7E0F8] to-transparent opacity-[0.15] rounded-full blur-[100px] mix-blend-multiply animate-pulse"
-                style={{ animationDuration: "8s" }}
-              />
-            </div>
+          <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none bg-[linear-gradient(53deg,rgba(237,245,253,0.3)_75%,#e4f0fc_100%)]">
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,#e2e8f0_1px,transparent_1px),linear-gradient(to_bottom,#e2e8f0_1px,transparent_1px)] bg-[size:48px_48px] opacity-[0.3] [mask-image:radial-gradient(ellipse_80%_60%_at_50%_0%,#000_70%,transparent_110%)]" />
+            <div
+              className="absolute -top-[20%] -left-[10%] w-[600px] h-[600px] bg-gradient-to-br from-[var(--primary-color)] via-[#C7E0F8] to-transparent opacity-[0.15] rounded-full blur-[100px] mix-blend-multiply animate-pulse"
+              style={{ animationDuration: "8s" }}
+            />
+          </div>
 
-            <div className="max-w-7xl mx-auto lg:px-4 sm:px-10 text-center">
-              <h4 className="badge mx-auto">VIDEO DEMO</h4>
-              <h1 className="heading mb-10">See POD-360™ in action</h1>
+          <div className="max-w-7xl mx-auto lg:px-4 sm:px-10 text-center">
+            <h4 className="badge mx-auto">VIDEO DEMO</h4>
+            <h1 className="heading mb-10">See POD-360™ in action</h1>
 
-              {/* Live Liquid-Pastel Rotating Aurora Frame — Matching Hero Promo Video */}
+            {/* Live Liquid-Pastel Rotating Aurora Frame — Matching Hero Promo Video */}
+            <div
+              className="relative w-full max-w-5xl mx-auto overflow-hidden rounded-[26px] sm:rounded-[34px] lg:py-16 md:py-12 py-6 lg:px-12 md:px-10 px-6 shadow-[0_24px_70px_rgba(26,54,82,0.12)]"
+              style={{
+                background:
+                  "linear-gradient(135deg, #448cd2 0%, #7cc6fe 48%, #d8ecff 100%)",
+              }}
+            >
               <div
-                className="relative w-full max-w-5xl mx-auto overflow-hidden rounded-[26px] sm:rounded-[34px] lg:py-16 md:py-12 py-6 lg:px-12 md:px-10 px-6 shadow-[0_24px_70px_rgba(26,54,82,0.12)]"
-                style={{
-                  background:
-                    "linear-gradient(135deg, #448cd2 0%, #7cc6fe 48%, #d8ecff 100%)",
-                }}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 overflow-hidden bg-[#eef7ff]"
               >
                 <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 overflow-hidden bg-[#eef7ff]"
-                >
-                  <div
-                    className="absolute -inset-[55%] opacity-90 will-change-transform"
-                    style={{
-                      background:
-                        "conic-gradient(from 0deg at 50% 50%, #38e8ff 0deg, #60a5fa 65deg, #f3d9ff 140deg, #fbcfe8 195deg, #bef264 265deg, #5eead4 320deg, #38e8ff 360deg)",
-                      filter: "blur(56px)",
-                      animation: "podDemoSpin 14s linear infinite",
-                    }}
-                  />
-                  <div
-                    className="absolute -top-24 -right-16 w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full opacity-80 blur-3xl will-change-transform"
-                    style={{
-                      background:
-                        "radial-gradient(circle, #38e8ff 0%, transparent 68%)",
-                      animation: "podDemoBlob1 9s ease-in-out infinite alternate",
-                    }}
-                  />
-                  <div
-                    className="absolute -top-20 -left-16 w-80 h-80 sm:w-[400px] sm:h-[400px] rounded-full opacity-85 blur-3xl will-change-transform"
-                    style={{
-                      background:
-                        "radial-gradient(circle, #f5d0fe 0%, transparent 70%)",
-                      animation:
-                        "podDemoBlob2 11s ease-in-out infinite alternate",
-                    }}
-                  />
-                  <div
-                    className="absolute -bottom-24 -left-12 w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full opacity-80 blur-3xl will-change-transform"
-                    style={{
-                      background:
-                        "radial-gradient(circle, #bef264 0%, transparent 68%)",
-                      animation:
-                        "podDemoBlob3 12s ease-in-out infinite alternate",
-                    }}
-                  />
-                  <div
-                    className="absolute -bottom-20 -right-12 w-72 h-72 sm:w-96 sm:h-96 rounded-full opacity-75 blur-3xl will-change-transform"
-                    style={{
-                      background:
-                        "radial-gradient(circle, #448cd2 0%, transparent 70%)",
-                      animation:
-                        "podDemoBlob2 13s ease-in-out infinite alternate-reverse",
-                    }}
-                  />
-                </div>
+                  className="absolute -inset-[55%] opacity-90 will-change-transform"
+                  style={{
+                    background:
+                      "conic-gradient(from 0deg at 50% 50%, #38e8ff 0deg, #60a5fa 65deg, #f3d9ff 140deg, #fbcfe8 195deg, #bef264 265deg, #5eead4 320deg, #38e8ff 360deg)",
+                    filter: "blur(56px)",
+                    animation: "podDemoSpin 14s linear infinite",
+                  }}
+                />
+                <div
+                  className="absolute -top-24 -right-16 w-80 h-80 sm:w-[420px] sm:h-[420px] rounded-full opacity-80 blur-3xl will-change-transform"
+                  style={{
+                    background:
+                      "radial-gradient(circle, #38e8ff 0%, transparent 68%)",
+                    animation: "podDemoBlob1 9s ease-in-out infinite alternate",
+                  }}
+                />
+                <div
+                  className="absolute -top-20 -left-16 w-80 h-80 sm:w-[400px] sm:h-[400px] rounded-full opacity-85 blur-3xl will-change-transform"
+                  style={{
+                    background:
+                      "radial-gradient(circle, #f5d0fe 0%, transparent 70%)",
+                    animation:
+                      "podDemoBlob2 11s ease-in-out infinite alternate",
+                  }}
+                />
+                <div
+                  className="absolute -bottom-24 -left-12 w-80 h-80 sm:w-[440px] sm:h-[440px] rounded-full opacity-80 blur-3xl will-change-transform"
+                  style={{
+                    background:
+                      "radial-gradient(circle, #bef264 0%, transparent 68%)",
+                    animation:
+                      "podDemoBlob3 12s ease-in-out infinite alternate",
+                  }}
+                />
+                <div
+                  className="absolute -bottom-20 -right-12 w-72 h-72 sm:w-96 sm:h-96 rounded-full opacity-75 blur-3xl will-change-transform"
+                  style={{
+                    background:
+                      "radial-gradient(circle, #448cd2 0%, transparent 70%)",
+                    animation:
+                      "podDemoBlob2 13s ease-in-out infinite alternate-reverse",
+                  }}
+                />
+              </div>
 
-                <style
-                  dangerouslySetInnerHTML={{
-                    __html: `
+              <style
+                dangerouslySetInnerHTML={{
+                  __html: `
                       @keyframes podDemoSpin {
                         from { transform: rotate(0deg) scale(1.1); }
                         to { transform: rotate(360deg) scale(1.1); }
@@ -588,31 +590,31 @@ const ExploreDemo = () => {
                         100% { transform: translate3d(-8%, -14%, 0) scale(1.04); }
                       }
                     `,
+                }}
+              />
+
+              <div
+                ref={videoContainerRef}
+                className="relative z-10 isolate [transform:translateZ(0)] w-full aspect-video rounded-[14px] sm:rounded-[18px] overflow-hidden ring-[5px] sm:ring-[7px] ring-white shadow-[0_18px_45px_rgba(26,54,82,0.20)] group flex items-center justify-center"
+              >
+                <BrandedPromoVideoPlayer
+                  videoRef={videoRef}
+                  containerRef={videoContainerRef}
+                  src={DemoVideoSrc}
+                  captions={DEMO_CAPTIONS}
+                  initialMuted={false}
+                  videoClassName="object-cover"
+                  roundedClass="rounded-[14px] sm:rounded-[18px]"
+                  hoverOnlyDesktop
+                  endCta={{
+                    label: "Book a Free Consultation",
+                    onClick: () => navigate("/contact-us"),
                   }}
                 />
-
-                <div
-                  ref={videoContainerRef}
-                  className="relative z-10 isolate [transform:translateZ(0)] w-full aspect-video rounded-[14px] sm:rounded-[18px] overflow-hidden ring-[5px] sm:ring-[7px] ring-white shadow-[0_18px_45px_rgba(26,54,82,0.20)] group flex items-center justify-center"
-                >
-                  <BrandedPromoVideoPlayer
-                    videoRef={videoRef}
-                    containerRef={videoContainerRef}
-                    src={DemoVideoSrc}
-                    captions={DEMO_CAPTIONS}
-                    initialMuted={false}
-                    videoClassName="object-cover"
-                    roundedClass="rounded-[14px] sm:rounded-[18px]"
-                    hoverOnlyDesktop
-                    endCta={{
-                      label: "Book a Free Consultation",
-                      onClick: () => navigate("/contact-us"),
-                    }}
-                  />
-                </div>
               </div>
             </div>
-          </section>
+          </div>
+        </section>
       )}
 
       <Footer />

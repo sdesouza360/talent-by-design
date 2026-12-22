@@ -4,7 +4,7 @@ import { useSearchParams, useNavigate, useParams } from "react-router-dom";
 import api from "../../services/axios";
 import { AxiosError } from "axios";
 import { jwtDecode } from "jwt-decode";
-import Logo from "../../../public/static/img/POD-logo.svg";
+const Logo = "/static/img/POD-360-xmas.png";
 import ResendMail from "../../../public/static/img/icons/resend-email-icon.svg";
 import { Icon } from "@iconify/react";
 import { Modal, Ripple, initTWE } from "tw-elements";

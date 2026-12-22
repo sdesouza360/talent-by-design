@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-const Logo = "/static/img/POD-logo.svg";
+const Logo = "/static/img/POD-360-xmas.png";
 import ImageClose from "../../../public/static/img/icons/eye-closed.png";
 import ImageOpen from "../../../public/static/img/icons/eye-open.png";
 import { Icon } from "@iconify/react";

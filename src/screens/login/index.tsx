@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-const Logo = "/static/img/POD-logo.svg";
+const Logo = "/static/img/POD-360-xmas.png";
 const ImageOpen = "/static/img/icons/eye-open.png";
 const ImageClose = "/static/img/icons/eye-closed.png";
 import { Icon } from "@iconify/react";

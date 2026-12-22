@@ -704,7 +704,9 @@ export const BenefitsRealizationDashboard: React.FC = () => {
 
   const handleAddFocusArea = async () => {
     if (!newFocusTitle.trim() || !newFocusIssue.trim()) {
-      toast.error("Please enter both a Focus Area title and issue description.");
+      toast.error(
+        "Please enter both a Focus Area title and issue description.",
+      );
       return;
     }
     try {
@@ -858,7 +860,8 @@ export const BenefitsRealizationDashboard: React.FC = () => {
       }
     } catch (err: any) {
       toast.error(
-        err.response?.data?.message || "Failed to import Benefits Tracker Excel",
+        err.response?.data?.message ||
+          "Failed to import Benefits Tracker Excel",
       );
     } finally {
       setImportingExcel(false);
@@ -868,7 +871,8 @@ export const BenefitsRealizationDashboard: React.FC = () => {
   const handleSaveCheckpointsTracker = async () => {
     // Enforce chronological order: Checkpoint 1 <= Checkpoint 2 <= ... <= Checkpoint 5
     const sortedCps = [...checkpointsEditState].sort(
-      (a: any, b: any) => Number(a.checkpointNumber) - Number(b.checkpointNumber),
+      (a: any, b: any) =>
+        Number(a.checkpointNumber) - Number(b.checkpointNumber),
     );
     let prevDate: Date | null = null;
     let prevLabel = "";
@@ -1916,7 +1920,9 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                         label: "Delivery",
                         icon: "solar:laptop-outline",
                         pill: toPill(
-                          isUnquant ? "Not Quantified" : activeSiteRag.effectiveRag,
+                          isUnquant
+                            ? "Not Quantified"
+                            : activeSiteRag.effectiveRag,
                           "On Track",
                           "Progressing",
                         ),
@@ -2002,9 +2008,7 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                       Folder Count
                     </div>
                     <div className="text-xs sm:text-[13px] 2xl:text-base font-black text-[#F15A22] leading-none whitespace-nowrap tracking-tight flex items-center justify-center gap-0.5">
-                      <span>
-                        {activeOutcomes?.folderCount?.baseline ?? 0}
-                      </span>
+                      <span>{activeOutcomes?.folderCount?.baseline ?? 0}</span>
                       <span className="text-slate-400 font-normal text-[9px] 2xl:text-[10px]">
                         ➔
                       </span>
@@ -2088,9 +2092,7 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                       Generic Names
                     </div>
                     <div className="text-xs sm:text-[13px] 2xl:text-base font-black text-[#F15A22] leading-none whitespace-nowrap tracking-tight flex items-center justify-center gap-0.5">
-                      <span>
-                        {activeOutcomes?.genericNames?.baseline ?? 0}
-                      </span>
+                      <span>{activeOutcomes?.genericNames?.baseline ?? 0}</span>
                       <span className="text-slate-400 font-normal text-[9px] 2xl:text-[10px]">
                         ➔
                       </span>
@@ -2328,7 +2330,13 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                     (c: any) => Number(c.checkpointNumber) === 1,
                   );
                   const dt = cp1?.dueDate
-                    ? new Date(`${String(cp1.dueDate).split("T")[0]}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+                    ? new Date(
+                        `${String(cp1.dueDate).split("T")[0]}T12:00:00`,
+                      ).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })
                     : cp1?.targetDate || "";
                   return dt ? (
                     <div
@@ -2388,7 +2396,13 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                     (c: any) => Number(c.checkpointNumber) === 2,
                   );
                   const dt = cp2?.dueDate
-                    ? new Date(`${String(cp2.dueDate).split("T")[0]}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+                    ? new Date(
+                        `${String(cp2.dueDate).split("T")[0]}T12:00:00`,
+                      ).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })
                     : cp2?.targetDate || "";
                   return dt ? (
                     <div
@@ -2440,7 +2454,13 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                       (c: any) => Number(c.checkpointNumber) === 3,
                     );
                     const dt = cp3?.dueDate
-                      ? new Date(`${String(cp3.dueDate).split("T")[0]}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+                      ? new Date(
+                          `${String(cp3.dueDate).split("T")[0]}T12:00:00`,
+                        ).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })
                       : cp3?.targetDate || "Nov 2026";
                     return `TBC • KPI RAG (${dt})`;
                   })()}
@@ -2487,7 +2507,13 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                       (c: any) => Number(c.checkpointNumber) === 4,
                     );
                     const dt = cp4?.dueDate
-                      ? new Date(`${String(cp4.dueDate).split("T")[0]}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+                      ? new Date(
+                          `${String(cp4.dueDate).split("T")[0]}T12:00:00`,
+                        ).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })
                       : cp4?.targetDate || "~ TBD";
                     return `TBC • KPI RAG (${dt})`;
                   })()}
@@ -2534,7 +2560,13 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                       (c: any) => Number(c.checkpointNumber) === 5,
                     );
                     const dt = cp5?.dueDate
-                      ? new Date(`${String(cp5.dueDate).split("T")[0]}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
+                      ? new Date(
+                          `${String(cp5.dueDate).split("T")[0]}T12:00:00`,
+                        ).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })
                       : cp5?.targetDate || "~ TBD";
                     return `TBC • KPI RAG (${dt})`;
                   })()}
@@ -4583,8 +4615,8 @@ export const BenefitsRealizationDashboard: React.FC = () => {
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 w-fit">
-              <Icon icon="solar:hourglass-line" width={14} />
-              0 Responses Recorded (Pending)
+              <Icon icon="solar:hourglass-line" width={14} />0 Responses
+              Recorded (Pending)
             </span>
           </div>
           <div className="py-10 text-center space-y-3">
@@ -4598,9 +4630,9 @@ export const BenefitsRealizationDashboard: React.FC = () => {
               {activeSite?.siteName || "this site"} yet
             </div>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              Upload a Benefits Tracker Excel (.xlsx) or enter Survey KPI
-              scores directly via Edit KPIs (+/-) to populate this site&apos;s
-              survey results.
+              Upload a Benefits Tracker Excel (.xlsx) or enter Survey KPI scores
+              directly via Edit KPIs (+/-) to populate this site&apos;s survey
+              results.
             </p>
             {isAuthorizedAdmin && (
               <div className="flex items-center justify-center gap-2.5 pt-2">
@@ -4950,24 +4982,27 @@ export const BenefitsRealizationDashboard: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-            {["Folder Count", "ROT Elimination", "Storage Footprint", "Version Tokens"].map(
-              (label) => (
-                <div
-                  key={label}
-                  className="p-3 bg-slate-50 rounded-[10px] border border-slate-200 space-y-1"
-                >
-                  <div className="text-[10.5px] font-bold text-slate-500">
-                    {label}
-                  </div>
-                  <div className="text-base sm:text-lg font-black text-slate-400">
-                    0 ➔ 0
-                  </div>
-                  <div className="text-[10px] font-bold text-slate-400">
-                    Pending audit
-                  </div>
+            {[
+              "Folder Count",
+              "ROT Elimination",
+              "Storage Footprint",
+              "Version Tokens",
+            ].map((label) => (
+              <div
+                key={label}
+                className="p-3 bg-slate-50 rounded-[10px] border border-slate-200 space-y-1"
+              >
+                <div className="text-[10.5px] font-bold text-slate-500">
+                  {label}
                 </div>
-              ),
-            )}
+                <div className="text-base sm:text-lg font-black text-slate-400">
+                  0 ➔ 0
+                </div>
+                <div className="text-[10px] font-bold text-slate-400">
+                  Pending audit
+                </div>
+              </div>
+            ))}
           </div>
 
           <div className="py-6 text-center space-y-3">
@@ -5825,7 +5860,9 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                             .slice(0, idx)
                             .map((p: any) =>
                               p.dueDate
-                                ? new Date(p.dueDate).toISOString().split("T")[0]
+                                ? new Date(p.dueDate)
+                                    .toISOString()
+                                    .split("T")[0]
                                 : "",
                             )
                             .filter(Boolean);
@@ -5845,7 +5882,11 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                             const d = new Date(`${e.target.value}T12:00:00`);
                             updated[idx].targetDate = d.toLocaleDateString(
                               "en-US",
-                              { month: "short", day: "numeric", year: "numeric" },
+                              {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                              },
                             );
                             updated[idx].alertSent = false;
                           }
@@ -6875,8 +6916,8 @@ export const BenefitsRealizationDashboard: React.FC = () => {
                     Import Benefits Tracker Excel
                   </h4>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Upload an updated .xlsx workbook to populate this site&apos;s
-                    Dashboard &amp; PPT
+                    Upload an updated .xlsx workbook to populate this
+                    site&apos;s Dashboard &amp; PPT
                   </p>
                 </div>
               </div>

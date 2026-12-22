@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-const Logo = "/static/img/POD-logo.svg";
+const Logo = "/static/img/POD-360-xmas.png";
 import { Dropdown, initTWE } from "tw-elements";
 import { Icon } from "@iconify/react";
 import { Link, useNavigate } from "react-router-dom";

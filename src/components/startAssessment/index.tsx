@@ -1,5 +1,5 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
-const Logo = "/static/img/POD-logo.svg";
+const Logo = "/static/img/POD-360-xmas.png";
 import { Icon } from "@iconify/react";
 import { useEffect, useState } from "react";
 import api from "../../services/axios";

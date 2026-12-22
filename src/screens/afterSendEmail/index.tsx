@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import api from "../../services/axios";
 import { toast } from "react-toastify";
 
-const Logo = "/static/img/POD-logo.svg";
+const Logo = "/static/img/POD-360-xmas.png";
 const ResendMail = "/static/img/icons/resend-email-icon.svg";
 const BackIcon = "/static/img/icons/back-icon.svg";
 import SpinnerLoader from "../../components/spinnerLoader";

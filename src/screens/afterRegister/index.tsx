@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-const Logo = "/static/img/POD-logo.svg";
+const Logo = "/static/img/POD-360-xmas.png";
 const ResendMail = "/static/img/icons/resend-email-icon.svg";
 import api from "../../services/axios";
 import { AxiosError } from "axios";

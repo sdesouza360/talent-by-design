@@ -12,6 +12,7 @@ import OverviewRoute from "./components/overviewRoute";
 import SessionPopup from "./components/sessionPopup";
 import { ToastContainer } from "react-toastify";
 import BackToTop from "./components/backToTop";
+import ChristmasSnow from "./components/christmasSnow";
 import Pricing from "./screens/pricing";
 import PrivacyPolicy from "./screens/privacyPolicy";
 import TermsOfService from "./screens/termsOfService";
@@ -89,6 +90,7 @@ function App() {
         <SpeedInsights />
         <Analytics />
         <BackToTop />
+        <ChristmasSnow />
 
         <Suspense fallback={<Loading />}>
           <Routes>

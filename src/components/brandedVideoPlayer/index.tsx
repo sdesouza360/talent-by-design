@@ -16,21 +16,53 @@ const formatVideoTime = (secs: number) => {
 const PLAYBACK_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 export const PROMO_CAPTIONS: { start: number; end: number; text: string }[] = [
-  { start: 0.0, end: 4.5, text: "Every year, organizations invest heavily in new technology." },
-  { start: 4.5, end: 9.2, text: "But one question is surprisingly hard to answer:" },
+  {
+    start: 0.0,
+    end: 4.5,
+    text: "Every year, organizations invest heavily in new technology.",
+  },
+  {
+    start: 4.5,
+    end: 9.2,
+    text: "But one question is surprisingly hard to answer:",
+  },
   { start: 9.2, end: 11.0, text: "Is it working?" },
   { start: 11.0, end: 13.2, text: "Are people really adopting it?" },
   { start: 13.2, end: 16.0, text: "Is performance really improving?" },
   { start: 16.0, end: 19.0, text: "Are the intended benefits being realized?" },
   { start: 19.0, end: 23.0, text: "For most leaders, it's a guess." },
   { start: 23.5, end: 27.0, text: "POD-360 is a game changer." },
-  { start: 27.0, end: 31.5, text: "It's purpose-built for organizations on a full digital technology journey," },
-  { start: 31.5, end: 36.5, text: "looking for a strategic partner in benefits realization and change management." },
-  { start: 36.5, end: 42.5, text: "Our secure, proprietary platform, built and hosted in Canada, takes a full holistic view of change performance," },
-  { start: 42.5, end: 47.5, text: "from your people, operations, and digital investment perspectives." },
-  { start: 47.5, end: 52.0, text: "It connects your strategy, your people, and your technology investment" },
+  {
+    start: 27.0,
+    end: 31.5,
+    text: "It's purpose-built for organizations on a full digital technology journey,",
+  },
+  {
+    start: 31.5,
+    end: 36.5,
+    text: "looking for a strategic partner in benefits realization and change management.",
+  },
+  {
+    start: 36.5,
+    end: 42.5,
+    text: "Our secure, proprietary platform, built and hosted in Canada, takes a full holistic view of change performance,",
+  },
+  {
+    start: 42.5,
+    end: 47.5,
+    text: "from your people, operations, and digital investment perspectives.",
+  },
+  {
+    start: 47.5,
+    end: 52.0,
+    text: "It connects your strategy, your people, and your technology investment",
+  },
   { start: 52.0, end: 55.5, text: "to outcomes you can measure and improve." },
-  { start: 55.5, end: 59.5, text: "And it works for any digital transformation:" },
+  {
+    start: 55.5,
+    end: 59.5,
+    text: "And it works for any digital transformation:",
+  },
   { start: 59.5, end: 62.0, text: "a new CRM," },
   { start: 62.0, end: 64.2, text: "an ERP rollout," },
   { start: 64.2, end: 66.5, text: "AI tools." },
@@ -38,60 +70,184 @@ export const PROMO_CAPTIONS: { start: number; end: number; text: string }[] = [
   { start: 69.2, end: 72.0, text: "the conditions people work in," },
   { start: 72.0, end: 74.2, text: "how they actually work," },
   { start: 74.2, end: 77.2, text: "and the results that follow." },
-  { start: 77.2, end: 81.5, text: "All checked at every stage, from baseline to target," },
-  { start: 81.5, end: 86.5, text: "so your people, operations, and digital investments are supported and improved" },
+  {
+    start: 77.2,
+    end: 81.5,
+    text: "All checked at every stage, from baseline to target,",
+  },
+  {
+    start: 81.5,
+    end: 86.5,
+    text: "so your people, operations, and digital investments are supported and improved",
+  },
   { start: 86.5, end: 90.2, text: "well beyond implementation and go-live." },
-  { start: 90.2, end: 93.5, text: "Transformation isn't about the technology you implement." },
+  {
+    start: 90.2,
+    end: 93.5,
+    text: "Transformation isn't about the technology you implement.",
+  },
   { start: 93.5, end: 96.8, text: "It's about the value you create." },
-  { start: 96.8, end: 101.5, text: "With POD-360, measure what matters — and transform with purpose." },
+  {
+    start: 96.8,
+    end: 101.5,
+    text: "With POD-360, measure what matters — and transform with purpose.",
+  },
   { start: 101.5, end: 105.0, text: "Want to see POD-360 in action?" },
   { start: 105.0, end: 108.5, text: "Watch the short demo." },
 ];
 
 export const DEMO_CAPTIONS: { start: number; end: number; text: string }[] = [
-  { start: 0.0, end: 4.0, text: "Meet three professionals working toward a common goal:" },
-  { start: 4.0, end: 7.8, text: "turning digital transformation into measurable business value." },
-  { start: 7.8, end: 12.6, text: "In this example, we explore a Microsoft 365 and Copilot transformation." },
-  { start: 12.6, end: 18.2, text: "However, POD-360 is designed to measure the success of any digital transformation initiative." },
-  { start: 18.2, end: 24.5, text: "With POD-360, teams connect strategic objectives, technology adoption, and measurable business outcomes" },
+  {
+    start: 0.0,
+    end: 4.0,
+    text: "Meet three professionals working toward a common goal:",
+  },
+  {
+    start: 4.0,
+    end: 7.8,
+    text: "turning digital transformation into measurable business value.",
+  },
+  {
+    start: 7.8,
+    end: 12.6,
+    text: "In this example, we explore a Microsoft 365 and Copilot transformation.",
+  },
+  {
+    start: 12.6,
+    end: 18.2,
+    text: "However, POD-360 is designed to measure the success of any digital transformation initiative.",
+  },
+  {
+    start: 18.2,
+    end: 24.5,
+    text: "With POD-360, teams connect strategic objectives, technology adoption, and measurable business outcomes",
+  },
   { start: 24.5, end: 27.5, text: "in one integrated platform." },
-  { start: 27.5, end: 31.8, text: "Maya starts with the end in mind. What does success look like?" },
-  { start: 31.8, end: 35.8, text: "Here, it's people collaborating with confidence," },
-  { start: 35.8, end: 39.2, text: "and spending less time hunting for information." },
-  { start: 39.2, end: 42.6, text: "She shares the business case and change plan." },
-  { start: 42.6, end: 46.8, text: "POD Insights AI turns them into a measurement plan — in seconds." },
+  {
+    start: 27.5,
+    end: 31.8,
+    text: "Maya starts with the end in mind. What does success look like?",
+  },
+  {
+    start: 31.8,
+    end: 35.8,
+    text: "Here, it's people collaborating with confidence,",
+  },
+  {
+    start: 35.8,
+    end: 39.2,
+    text: "and spending less time hunting for information.",
+  },
+  {
+    start: 39.2,
+    end: 42.6,
+    text: "She shares the business case and change plan.",
+  },
+  {
+    start: 42.6,
+    end: 46.8,
+    text: "POD Insights AI turns them into a measurement plan — in seconds.",
+  },
   { start: 46.8, end: 50.2, text: "Maya stays in control." },
-  { start: 50.2, end: 53.5, text: "She keeps what fits, and changes what doesn't." },
+  {
+    start: 50.2,
+    end: 53.5,
+    text: "She keeps what fits, and changes what doesn't.",
+  },
   { start: 53.5, end: 56.5, text: "One target stands out:" },
   { start: 56.5, end: 60.5, text: "cutting search time from 12 seconds to 6." },
   { start: 60.5, end: 63.0, text: "Now it's Avery's turn." },
   { start: 63.0, end: 66.2, text: "A few quick, confidential questions." },
-  { start: 66.2, end: 71.2, text: "No scores, no judgment — just an honest view of how the change feels." },
+  {
+    start: 66.2,
+    end: 71.2,
+    text: "No scores, no judgment — just an honest view of how the change feels.",
+  },
   { start: 71.2, end: 76.2, text: "Avery is one of 912 people who respond." },
   { start: 76.2, end: 79.0, text: "And here's what they're saying:" },
   { start: 79.0, end: 82.0, text: "Overall, things are improving." },
-  { start: 82.0, end: 87.2, text: "But employees feel less supported by their managers than managers think." },
-  { start: 87.2, end: 91.2, text: "That's a gap you'd never see in a login report." },
-  { start: 91.2, end: 95.5, text: "POD Insights AI turns data into actionable insights," },
-  { start: 95.5, end: 101.2, text: "helping teams understand where to focus their efforts and accelerate benefits realization." },
-  { start: 101.2, end: 107.8, text: "It recommends manager reinforcement, including training and employee coaching, to improve adoption and usage." },
+  {
+    start: 82.0,
+    end: 87.2,
+    text: "But employees feel less supported by their managers than managers think.",
+  },
+  {
+    start: 87.2,
+    end: 91.2,
+    text: "That's a gap you'd never see in a login report.",
+  },
+  {
+    start: 91.2,
+    end: 95.5,
+    text: "POD Insights AI turns data into actionable insights,",
+  },
+  {
+    start: 95.5,
+    end: 101.2,
+    text: "helping teams understand where to focus their efforts and accelerate benefits realization.",
+  },
+  {
+    start: 101.2,
+    end: 107.8,
+    text: "It recommends manager reinforcement, including training and employee coaching, to improve adoption and usage.",
+  },
   { start: 107.8, end: 111.5, text: "Maya assigns an owner — and a date." },
-  { start: 111.5, end: 116.8, text: "Due to targeted training and coaching on search capabilities in Copilot," },
-  { start: 116.8, end: 122.8, text: "instead of outdated approaches, search time dropped from 12 seconds to 8." },
+  {
+    start: 111.5,
+    end: 116.8,
+    text: "Due to targeted training and coaching on search capabilities in Copilot,",
+  },
+  {
+    start: 116.8,
+    end: 122.8,
+    text: "instead of outdated approaches, search time dropped from 12 seconds to 8.",
+  },
   { start: 122.8, end: 126.5, text: "James connects it to the business." },
-  { start: 126.5, end: 130.5, text: "He adds the usage data — every number traceable." },
-  { start: 130.5, end: 136.5, text: "At the next review, active adoption is up to 76%." },
-  { start: 136.5, end: 141.5, text: "Leadership now has a clear view of what's working, where intervention is needed," },
-  { start: 141.5, end: 146.5, text: "and whether the investment is delivering its intended value." },
+  {
+    start: 126.5,
+    end: 130.5,
+    text: "He adds the usage data — every number traceable.",
+  },
+  {
+    start: 130.5,
+    end: 136.5,
+    text: "At the next review, active adoption is up to 76%.",
+  },
+  {
+    start: 136.5,
+    end: 141.5,
+    text: "Leadership now has a clear view of what's working, where intervention is needed,",
+  },
+  {
+    start: 141.5,
+    end: 146.5,
+    text: "and whether the investment is delivering its intended value.",
+  },
   { start: 146.5, end: 150.2, text: "Whatever your digital transformation," },
-  { start: 150.2, end: 155.8, text: "POD-360 helps you connect adoption and performance to measurable business outcomes." },
-  { start: 155.8, end: 162.5, text: "So you can see what's working, where to act, and whether your investment is delivering value." },
+  {
+    start: 150.2,
+    end: 155.8,
+    text: "POD-360 helps you connect adoption and performance to measurable business outcomes.",
+  },
+  {
+    start: 155.8,
+    end: 162.5,
+    text: "So you can see what's working, where to act, and whether your investment is delivering value.",
+  },
   { start: 162.5, end: 165.5, text: "POD-360." },
   { start: 165.5, end: 168.0, text: "Measure your investment." },
   { start: 168.0, end: 170.5, text: "Realize your benefits." },
   { start: 170.5, end: 173.5, text: "Sustain your transformation." },
-  { start: 173.5, end: 178.0, text: "Get in touch today to set up a discovery call," },
-  { start: 178.0, end: 183.5, text: "and see how POD-360 can work for you and your organization." },
+  {
+    start: 173.5,
+    end: 178.0,
+    text: "Get in touch today to set up a discovery call,",
+  },
+  {
+    start: 178.0,
+    end: 183.5,
+    text: "and see how POD-360 can work for you and your organization.",
+  },
 ];
 
 export const BrandedPromoVideoPlayer = ({
@@ -144,8 +300,8 @@ export const BrandedPromoVideoPlayer = ({
     const onFsChange = () => {
       const active = Boolean(
         document.fullscreenElement ||
-          (document as unknown as { webkitFullscreenElement?: Element })
-            .webkitFullscreenElement,
+        (document as unknown as { webkitFullscreenElement?: Element })
+          .webkitFullscreenElement,
       );
       setIsFullscreen(active);
       if (!active) {
@@ -234,9 +390,7 @@ export const BrandedPromoVideoPlayer = ({
 
     if (currentlyFullscreen) {
       try {
-        (
-          screen.orientation as unknown as { unlock?: () => void }
-        )?.unlock?.();
+        (screen.orientation as unknown as { unlock?: () => void })?.unlock?.();
       } catch {
         // Ignore
       }
@@ -288,7 +442,9 @@ export const BrandedPromoVideoPlayer = ({
   };
 
   const progressPct =
-    duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
+    duration > 0
+      ? Math.min(100, Math.max(0, (currentTime / duration) * 100))
+      : 0;
 
   return (
     <>
@@ -402,7 +558,13 @@ export const BrandedPromoVideoPlayer = ({
           className="flex items-center justify-center w-6 h-6 rounded-full hover:bg-white/15 transition cursor-pointer shrink-0"
         >
           {isEnded ? (
-            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-none stroke-current" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              viewBox="0 0 24 24"
+              className="w-4 h-4 fill-none stroke-current"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
               <path d="M3 3v5h5" />
             </svg>
@@ -412,7 +574,10 @@ export const BrandedPromoVideoPlayer = ({
               <rect x="13.8" y="4" width="4.2" height="16" rx="1" />
             </svg>
           ) : (
-            <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current translate-x-[0.5px]">
+            <svg
+              viewBox="0 0 24 24"
+              className="w-4 h-4 fill-current translate-x-[0.5px]"
+            >
               <path d="M6.5 4.2c0-.9.98-1.45 1.75-.98l11.2 6.8a1.15 1.15 0 0 1 0 1.96l-11.2 6.8c-.77.47-1.75-.08-1.75-.98V4.2Z" />
             </svg>
           )}
@@ -464,7 +629,9 @@ export const BrandedPromoVideoPlayer = ({
                   }
                 }
               }}
-              aria-label={captionsEnabled ? "Disable captions" : "Enable captions"}
+              aria-label={
+                captionsEnabled ? "Disable captions" : "Enable captions"
+              }
               title={captionsEnabled ? "Captions On" : "Captions Off"}
               className={`flex items-center justify-center w-7 h-5 rounded-[4px] transition cursor-pointer ${
                 captionsEnabled
@@ -508,7 +675,10 @@ export const BrandedPromoVideoPlayer = ({
             className="flex items-center justify-center w-6 h-6 rounded-full hover:bg-white/15 transition cursor-pointer"
           >
             {isMuted ? (
-              <svg viewBox="0 0 24 24" className="w-[17px] h-[17px] fill-current">
+              <svg
+                viewBox="0 0 24 24"
+                className="w-[17px] h-[17px] fill-current"
+              >
                 <path d="M3 9v6h4l5 4V5L7 9H3Z" />
                 <path
                   d="M16 9.5l5 5m0-5l-5 5"
@@ -519,7 +689,10 @@ export const BrandedPromoVideoPlayer = ({
                 />
               </svg>
             ) : (
-              <svg viewBox="0 0 24 24" className="w-[17px] h-[17px] fill-current">
+              <svg
+                viewBox="0 0 24 24"
+                className="w-[17px] h-[17px] fill-current"
+              >
                 <path d="M3 9v6h4l5 4V5L7 9H3Z" />
                 <path
                   d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.8a8.8 8.8 0 0 1 0 12.4"

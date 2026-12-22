@@ -28,7 +28,7 @@ interface ProfileFormData {
   department: string;
 }
 
-const OrgLogoPlaceholder = "/static/img/POD-logo.svg";
+const OrgLogoPlaceholder = "/static/img/POD-360-xmas.png";
 
 const UserProfile = () => {
   const {
